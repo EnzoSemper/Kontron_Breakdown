@@ -1,0 +1,1628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kontron AG — Intelligence Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Syne:wght@400;500;700;800&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root {
+  --bg: #f7f6f3;
+  --bg2: #ffffff;
+  --bg3: #f0eeea;
+  --surface: #ffffff;
+  --surface2: #f7f6f3;
+  --border: rgba(0,0,0,0.09);
+  --border2: rgba(0,0,0,0.15);
+  --text: #1a1a18;
+  --text2: #555450;
+  --text3: #999790;
+  --accent: #c44a14;
+  --accent2: #d4621e;
+  --blue: #2563b8;
+  --blue2: #1d55a8;
+  --teal: #0e7a58;
+  --amber: #a06e08;
+  --red: #a82020;
+  --green: #1a6e38;
+  --purple: #5238a0;
+  --mono: 'DM Mono', monospace;
+  --display: 'Syne', sans-serif;
+  --body: 'Inter', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--body);
+  font-size: 15px;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* HEADER */
+.header {
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  padding: 0 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 58px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.header-left { display: flex; align-items: center; gap: 20px; }
+.logo-mark {
+  width: 32px; height: 32px;
+  background: var(--accent);
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--display);
+  font-weight: 800; font-size: 15px; color: #fff;
+  letter-spacing: -1px;
+  flex-shrink: 0;
+}
+.logo-text {
+  font-family: var(--display);
+  font-weight: 700; font-size: 17px;
+  color: var(--text);
+  letter-spacing: -0.3px;
+}
+.logo-sub {
+  font-family: var(--mono);
+  font-size: 10px; color: var(--text3);
+  letter-spacing: 0.06em; text-transform: uppercase;
+  margin-top: 1px;
+}
+.header-right { display: flex; align-items: center; gap: 16px; }
+.header-badge {
+  font-family: var(--mono); font-size: 10px;
+  padding: 3px 10px;
+  border: 1px solid var(--border2);
+  border-radius: 100px;
+  color: var(--text2);
+  letter-spacing: 0.05em;
+}
+.exchange-badge {
+  font-family: var(--mono); font-size: 10px;
+  padding: 3px 10px;
+  background: rgba(37,99,184,0.08);
+  border: 1px solid rgba(37,99,184,0.2);
+  border-radius: 100px;
+  color: var(--blue);
+  letter-spacing: 0.04em;
+}
+
+/* LAYOUT */
+.main { padding: 28px 32px 48px; max-width: 1440px; }
+.section-head {
+  font-family: var(--mono); font-size: 10px; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 0.1em;
+  color: var(--text3); margin-bottom: 14px;
+  display: flex; align-items: center; gap: 10px;
+}
+.section-head::after {
+  content: ''; flex: 1; height: 1px;
+  background: var(--border);
+}
+
+/* KPI ROW */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0,1fr));
+  gap: 10px;
+  margin-bottom: 28px;
+}
+.kpi {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px 18px 14px;
+  position: relative;
+  overflow: hidden;
+}
+.kpi::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: var(--kpi-color, var(--border2));
+}
+.kpi-label {
+  font-family: var(--mono); font-size: 9px; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 0.1em;
+  color: var(--text3); margin-bottom: 8px;
+}
+.kpi-value {
+  font-family: var(--display);
+  font-size: 26px; font-weight: 700;
+  color: var(--text); line-height: 1;
+  margin-bottom: 4px;
+  letter-spacing: -1px;
+}
+.kpi-delta {
+  font-family: var(--mono); font-size: 10px;
+  color: var(--text2);
+}
+.kpi-delta.up { color: var(--teal); }
+.kpi-delta.warn { color: var(--amber); }
+
+/* MAIN GRID */
+.grid-main {
+  display: grid;
+  grid-template-columns: 2fr 1.1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.grid-bottom {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.grid-last {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+/* CARD */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px 22px;
+}
+.card-title {
+  font-family: var(--mono); font-size: 10px; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 0.1em;
+  color: var(--text2); margin-bottom: 16px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.card-title-note {
+  font-family: var(--mono); font-size: 9px;
+  color: var(--text3); letter-spacing: 0.04em; text-transform: none;
+}
+
+/* CHART CONTAINERS */
+.chart-wrap { position: relative; width: 100%; height: 200px; }
+.chart-wrap-sm { position: relative; width: 100%; height: 160px; }
+.chart-wrap-lg { position: relative; width: 100%; height: 240px; }
+
+/* SEGMENT BARS */
+.seg-list { display: flex; flex-direction: column; gap: 11px; }
+.seg-row { display: flex; align-items: center; gap: 10px; }
+.seg-name {
+  width: 120px; flex-shrink: 0;
+  font-size: 11px; color: var(--text2);
+  font-family: var(--body);
+}
+.seg-track {
+  flex: 1; height: 6px;
+  background: var(--bg3); border-radius: 3px; overflow: hidden;
+}
+.seg-fill { height: 100%; border-radius: 3px; transition: width 1s ease; }
+.seg-val {
+  width: 70px; text-align: right; flex-shrink: 0;
+  font-family: var(--mono); font-size: 10px; color: var(--text);
+}
+
+/* TIMELINE */
+.timeline { position: relative; padding-left: 16px; }
+.timeline::before {
+  content: ''; position: absolute; left: 4px; top: 6px; bottom: 0;
+  width: 1px; background: var(--border2);
+}
+.tl-item { position: relative; margin-bottom: 14px; }
+.tl-dot {
+  position: absolute; left: -17px; top: 5px;
+  width: 9px; height: 9px; border-radius: 50%;
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+}
+.tl-dot.hot { background: var(--accent); border-color: var(--accent2); }
+.tl-year {
+  font-family: var(--mono); font-size: 9px; font-weight: 500;
+  color: var(--text3); letter-spacing: 0.06em; margin-bottom: 2px;
+}
+.tl-text { font-size: 11px; color: var(--text2); line-height: 1.5; }
+.tl-text strong { color: var(--text); font-weight: 500; }
+
+/* TAGS */
+.tag {
+  display: inline-block; font-size: 10px;
+  padding: 2px 8px; border-radius: 100px; margin: 2px 2px 2px 0;
+  font-family: var(--mono); letter-spacing: 0.03em;
+}
+.tag-blue { background: rgba(37,99,184,0.1); color: var(--blue); border: 1px solid rgba(37,99,184,0.25); }
+.tag-green { background: rgba(14,122,88,0.1); color: var(--teal); border: 1px solid rgba(14,122,88,0.25); }
+.tag-warn { background: rgba(160,110,8,0.1); color: var(--amber); border: 1px solid rgba(160,110,8,0.25); }
+.tag-red { background: rgba(168,32,32,0.1); color: var(--red); border: 1px solid rgba(168,32,32,0.25); }
+.tag-purple { background: rgba(82,56,160,0.1); color: var(--purple); border: 1px solid rgba(82,56,160,0.25); }
+
+/* SWOT */
+.swot { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--border); border-radius: 10px; overflow: hidden; }
+.swot-q { padding: 14px 16px; background: var(--bg3); }
+.swot-label {
+  font-family: var(--mono); font-size: 9px; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 0.1em;
+  margin-bottom: 8px;
+}
+.swot-q:nth-child(1) .swot-label { color: var(--teal); }
+.swot-q:nth-child(2) .swot-label { color: var(--red); }
+.swot-q:nth-child(3) .swot-label { color: var(--blue2); }
+.swot-q:nth-child(4) .swot-label { color: var(--amber); }
+.swot-ul { list-style: none; }
+.swot-ul li {
+  font-size: 11px; color: var(--text2);
+  padding: 2px 0; line-height: 1.4;
+}
+.swot-ul li::before { content: '→ '; color: var(--text3); }
+
+/* COMPETITOR TABLE */
+.comp-table { width: 100%; border-collapse: collapse; }
+.comp-table th {
+  font-family: var(--mono); font-size: 9px; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--text3); padding: 0 0 10px; text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+.comp-table td {
+  padding: 9px 0; font-size: 11px; color: var(--text2);
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  vertical-align: top;
+}
+.comp-table tr:last-child td { border-bottom: none; }
+.comp-name { color: var(--text) !important; font-weight: 500; width: 130px; }
+.comp-focus { width: 110px; }
+
+/* PRODUCT CARDS */
+.product-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.product-card {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+.product-icon {
+  width: 24px; height: 24px; border-radius: 5px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; margin-bottom: 8px;
+}
+.product-name { font-size: 12px; font-weight: 500; color: var(--text); margin-bottom: 4px; }
+.product-desc { font-size: 10px; color: var(--text2); line-height: 1.5; }
+
+/* DIVIDER */
+hr { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+
+/* BIG NUMBER CALLOUT */
+.big-callout {
+  display: flex; flex-direction: column; gap: 6px;
+  padding: 16px 0; border-bottom: 1px solid var(--border); margin-bottom: 14px;
+}
+.big-callout:last-child { border-bottom: none; margin-bottom: 0; }
+.big-num {
+  font-family: var(--display); font-size: 32px; font-weight: 800;
+  letter-spacing: -2px; line-height: 1;
+}
+.big-sub { font-size: 11px; color: var(--text2); line-height: 1.4; }
+
+/* SPARKLINE LIKE STAT ROW */
+.stat-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,0.04);
+  font-size: 11px;
+}
+.stat-row:last-child { border-bottom: none; }
+.stat-key { color: var(--text2); }
+.stat-val { font-family: var(--mono); font-size: 11px; color: var(--text); }
+.stat-val.up { color: #3ec995; }
+.stat-val.down { color: #e86060; }
+.stat-val.neutral { color: var(--amber); }
+
+/* FOOTER STRIP */
+.footer {
+  margin-top: 40px; padding: 16px 32px;
+  border-top: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  font-family: var(--mono); font-size: 9px; color: var(--text3);
+  letter-spacing: 0.06em;
+}
+
+/* TABS */
+.tab-nav {
+  display: flex; align-items: center; gap: 2px;
+  padding: 0 32px;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+}
+.tab-btn {
+  font-family: var(--mono); font-size: 10px; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--text3); padding: 12px 16px;
+  border: none; background: transparent; cursor: pointer;
+  border-bottom: 2px solid transparent; margin-bottom: -1px;
+  transition: color 0.15s, border-color 0.15s;
+}
+.tab-btn:hover { color: var(--text2); }
+.tab-btn.active { color: var(--text); border-bottom-color: var(--accent2); }
+.tab-pane { display: none; }
+.tab-pane.active { display: block; }
+
+/* COMPETITOR DEEP DIVE */
+.comp-deep-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.comp-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px;
+  position: relative;
+  overflow: hidden;
+}
+.comp-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: var(--cc, var(--border2));
+}
+.comp-card-head {
+  display: flex; align-items: flex-start;
+  justify-content: space-between; gap: 10px;
+  margin-bottom: 12px;
+}
+.comp-card-name {
+  font-family: var(--display); font-size: 16px; font-weight: 700;
+  color: var(--text); letter-spacing: -0.3px; line-height: 1.1;
+}
+.comp-card-hq {
+  font-family: var(--mono); font-size: 9px; color: var(--text3);
+  letter-spacing: 0.06em; margin-top: 3px;
+}
+.us-badge {
+  font-family: var(--mono); font-size: 9px; font-weight: 500;
+  padding: 3px 9px; border-radius: 100px; white-space: nowrap; flex-shrink: 0;
+  letter-spacing: 0.04em;
+}
+.us-strong { background: rgba(14,122,88,0.1); color: var(--teal); border: 1px solid rgba(14,122,88,0.3); }
+.us-growing { background: rgba(37,99,184,0.1); color: var(--blue); border: 1px solid rgba(37,99,184,0.3); }
+.us-limited { background: rgba(160,110,8,0.1); color: var(--amber); border: 1px solid rgba(160,110,8,0.3); }
+.us-minimal { background: rgba(0,0,0,0.06); color: var(--text2); border: 1px solid var(--border2); }
+.comp-stat-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.04);
+  font-size: 11px;
+}
+.comp-stat-row:last-child { border-bottom: none; }
+.comp-stat-key { color: var(--text2); }
+.comp-stat-val { font-family: var(--mono); font-size: 10px; color: var(--text); }
+.comp-desc-text {
+  font-size: 11px; color: var(--text2); line-height: 1.6;
+  margin-top: 10px; padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.overlap-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 10px; margin-top: 10px;
+}
+.overlap-item {
+  background: var(--bg3); border-radius: 8px; padding: 10px 12px;
+  font-size: 11px;
+}
+.overlap-label {
+  font-family: var(--mono); font-size: 9px; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--text3); margin-bottom: 4px;
+}
+.overlap-val { color: var(--text2); line-height: 1.4; }
+.threat-bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 11px; }
+.threat-name { width: 150px; flex-shrink: 0; color: var(--text2); }
+.threat-track { flex: 1; height: 6px; background: var(--bg3); border-radius: 3px; overflow: hidden; }
+.threat-fill { height: 100%; border-radius: 3px; }
+.threat-level { width: 60px; text-align: right; font-family: var(--mono); font-size: 10px; flex-shrink: 0; }
+
+/* SOURCE LINKS */
+#tab-sources a { transition: color 0.15s; }
+#tab-sources a:hover { color: var(--accent2) !important; }
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: #ccc; border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-left">
+    <div class="logo-mark">KT</div>
+    <div>
+      <div class="logo-text">Kontron AG</div>
+      <div class="logo-sub">Intelligence Dashboard</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <span class="exchange-badge">SDAX · TecDAX · KTN</span>
+    <span class="header-badge">Austria-HQ · 20+ Countries</span>
+    <span class="header-badge">FY2025 Data</span>
+  </div>
+</header>
+
+<!-- TAB NAV -->
+<nav class="tab-nav">
+  <button class="tab-btn active" onclick="switchTab('overview')">Overview</button>
+  <button class="tab-btn" onclick="switchTab('kontron-us')">Kontron Americas</button>
+  <button class="tab-btn" onclick="switchTab('competitors')">US Competitors</button>
+  <button class="tab-btn" onclick="switchTab('market')">Market & Industry</button>
+  <button class="tab-btn" onclick="switchTab('sources')">Sources</button>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+<div id="tab-overview" class="tab-pane active">
+
+<!-- SUMMARY -->
+<div class="section-head">What they do</div>
+<div class="card" style="margin-bottom:28px;">
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;">
+    <div style="padding-right:28px;border-right:1px solid var(--border);">
+      <div style="font-family:var(--mono);font-size:9px;font-weight:500;text-transform:uppercase;letter-spacing:0.1em;color:var(--text3);margin-bottom:10px;">Core business</div>
+      <p style="font-size:12px;color:var(--text2);line-height:1.7;">Kontron builds the computing hardware, software, and connectivity infrastructure that runs inside other industries' critical systems — the brains embedded in a train's communication network, the security layer on an industrial machine, the rugged computer managing a military vehicle's data systems.</p>
+      <p style="font-size:12px;color:var(--text2);line-height:1.7;margin-top:10px;">Their business sits at the intersection of three things: <span style="color:var(--text);">embedded computing hardware</span> (single-board computers, rugged box PCs, industrial motherboards), <span style="color:var(--text);">IoT software platforms</span> (KontronOS, KontronAI Shield, Susietec), and <span style="color:var(--text);">long-term integration and managed services contracts</span>. The hardware gets them in the door; the software and services contracts are where the margin lives.</p>
+    </div>
+    <div style="padding:0 28px;border-right:1px solid var(--border);">
+      <div style="font-family:var(--mono);font-size:9px;font-weight:500;text-transform:uppercase;letter-spacing:0.1em;color:var(--text3);margin-bottom:10px;">Why the verticals matter</div>
+      <p style="font-size:12px;color:var(--text2);line-height:1.7;">The industries they serve are deliberately unglamorous and slow-moving — rail and public transport, defense and aerospace, industrial automation, medical devices, energy infrastructure, and telecommunications. That's a feature, not a limitation.</p>
+      <p style="font-size:12px;color:var(--text2);line-height:1.7;margin-top:10px;">These sectors replace technology on decade-long cycles, demand long support commitments, and are increasingly subject to regulatory mandates — EU Cyber Resilience Act, railway digitization programs, NATO defense spending requirements — that favor vendors already embedded in the ecosystem.</p>
+    </div>
+    <div style="padding-left:28px;">
+      <div style="font-family:var(--mono);font-size:9px;font-weight:500;text-transform:uppercase;letter-spacing:0.1em;color:var(--text3);margin-bottom:10px;">The strategic arc</div>
+      <p style="font-size:12px;color:var(--text2);line-height:1.7;">Their highest-margin segment, Software + Solutions, now generates <span style="color:var(--text);font-weight:500;">46% of total EBITDA</span>. The strategic story of the last several years is a deliberate march away from commodity embedded hardware — thin margins, fierce competition — toward proprietary software platforms and recurring service agreements where they face, as they put it, "low competition based on unique technology."</p>
+      <p style="font-size:12px;color:var(--text2);line-height:1.7;margin-top:10px;">The 2023–2024 acquisition run and the 2025 COM module divestiture tell the same story from both ends: buy deeper into verticals where they can own the software stack, exit the commodity lines where they can't. Revenue dipped in 2025; <span style="color:#3ec995;">net income jumped 55.6%</span>. That's the point.</p>
+    </div>
+  </div>
+</div>
+
+<!-- KPI STRIP -->
+<div class="section-head">Key metrics</div>
+<div class="kpi-grid">
+  <div class="kpi" style="--kpi-color: var(--accent);">
+    <div class="kpi-label">Revenue FY25</div>
+    <div class="kpi-value">€1.61B</div>
+    <div class="kpi-delta warn">↓ adj. portfolio exit</div>
+  </div>
+  <div class="kpi" style="--kpi-color: var(--teal);">
+    <div class="kpi-label">EBITDA FY25</div>
+    <div class="kpi-value">€237M</div>
+    <div class="kpi-delta up">↑ +23.8% YoY</div>
+  </div>
+  <div class="kpi" style="--kpi-color: var(--blue);">
+    <div class="kpi-label">Order Backlog</div>
+    <div class="kpi-value">€2.28B</div>
+    <div class="kpi-delta up">Book-to-bill 1.26×</div>
+  </div>
+  <div class="kpi" style="--kpi-color: var(--purple);">
+    <div class="kpi-label">Net Income FY25</div>
+    <div class="kpi-value">€141M</div>
+    <div class="kpi-delta up">↑ +55.6% YoY</div>
+  </div>
+  <div class="kpi" style="--kpi-color: var(--amber);">
+    <div class="kpi-label">Gross Margin</div>
+    <div class="kpi-value">42.1%</div>
+    <div class="kpi-delta up">↑ vs 41.2% FY24</div>
+  </div>
+  <div class="kpi" style="--kpi-color: var(--text3);">
+    <div class="kpi-label">Employees</div>
+    <div class="kpi-value">~7,000</div>
+    <div class="kpi-delta">20+ countries</div>
+  </div>
+</div>
+
+<!-- ROW 1: Revenue chart + Segment breakdown -->
+<div class="grid-main">
+  <div class="card">
+    <div class="card-title">
+      Revenue &amp; EBITDA History
+      <span class="card-title-note">€ millions</span>
+    </div>
+    <div class="chart-wrap-lg"><canvas id="revChart" role="img" aria-label="Revenue and EBITDA from FY2022 to FY2025">Revenue grew from €1.06B (2022) to €1.61B (2025). EBITDA grew from ~€85M to €237M.</canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Segment contribution</div>
+    <div class="seg-list">
+      <div class="seg-row">
+        <span class="seg-name">Software+Solutions</span>
+        <div class="seg-track"><div class="seg-fill" style="width:46%;background:var(--blue);"></div></div>
+        <span class="seg-val">46% EBITDA</span>
+      </div>
+      <div class="seg-row">
+        <span class="seg-name">Transportation/Rail</span>
+        <div class="seg-track"><div class="seg-fill" style="width:32%;background:var(--teal);"></div></div>
+        <span class="seg-val">Fastest growth</span>
+      </div>
+      <div class="seg-row">
+        <span class="seg-name">Defense &amp; Aero</span>
+        <div class="seg-track"><div class="seg-fill" style="width:26%;background:var(--amber);"></div></div>
+        <span class="seg-val">BB 1.47×</span>
+      </div>
+      <div class="seg-row">
+        <span class="seg-name">Embedded/Europe</span>
+        <div class="seg-track"><div class="seg-fill" style="width:34%;background:var(--purple);"></div></div>
+        <span class="seg-val">Core HW base</span>
+      </div>
+      <div class="seg-row">
+        <span class="seg-name">GreenTec</span>
+        <div class="seg-track"><div class="seg-fill" style="width:10%;background:var(--text3);"></div></div>
+        <span class="seg-val">Restructuring</span>
+      </div>
+    </div>
+    <hr style="margin:16px 0;">
+    <div style="font-size:11px;color:var(--text2);line-height:1.6;">
+      Software+Solutions generates <strong style="color:var(--text);">46% of total EBITDA</strong> at a minority of revenue — the strategic crown jewel Kontron is accelerating toward. Defense backlog alone hit <strong style="color:var(--text);">€873M</strong>.
+    </div>
+  </div>
+</div>
+
+<!-- ROW 2: Financials detail + Timeline + Products -->
+<div class="grid-bottom">
+  <div class="card">
+    <div class="card-title">Financial detail</div>
+    <div class="stat-row"><span class="stat-key">Revenue FY22</span><span class="stat-val">€1.06B</span></div>
+    <div class="stat-row"><span class="stat-key">Revenue FY23</span><span class="stat-val">€1.23B (+16%)</span></div>
+    <div class="stat-row"><span class="stat-key">Revenue FY24</span><span class="stat-val up">€1.68B (+37%)</span></div>
+    <div class="stat-row"><span class="stat-key">Revenue FY25</span><span class="stat-val neutral">€1.61B (adj. exits)</span></div>
+    <hr>
+    <div class="stat-row"><span class="stat-key">EBITDA FY24</span><span class="stat-val">€191.8M</span></div>
+    <div class="stat-row"><span class="stat-key">EBITDA FY25</span><span class="stat-val up">€237.4M (+23.8%)</span></div>
+    <div class="stat-row"><span class="stat-key">Net income FY25</span><span class="stat-val up">€141.1M (+55.6%)</span></div>
+    <div class="stat-row"><span class="stat-key">Gross margin FY25</span><span class="stat-val up">42.1%</span></div>
+    <hr>
+    <div class="stat-row"><span class="stat-key">Order backlog</span><span class="stat-val up">€2,278M</span></div>
+    <div class="stat-row"><span class="stat-key">Book-to-bill</span><span class="stat-val up">1.26×</span></div>
+    <div class="stat-row"><span class="stat-key">Defense backlog</span><span class="stat-val up">€873M (BB 1.47×)</span></div>
+    <div class="stat-row"><span class="stat-key">FY26 revenue target</span><span class="stat-val">€1,750M</span></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Corporate history</div>
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-year">1959</div>
+        <div class="tl-text">Founded in <strong>Zurich</strong> by Branco Weiss as scientific instruments services. Later passed to Roche, then BMW.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-year">2000–2002</div>
+        <div class="tl-text">Listed on Neuer Markt. Merger with <strong>JUMPtec AG</strong> forms embedded computing foundation.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-year">2013–2018</div>
+        <div class="tl-text"><strong>S&amp;T AG</strong> acquires majority. Strategic pivot from pure embedded HW toward IoT and software/services.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot hot"></div>
+        <div class="tl-year">2023</div>
+        <div class="tl-text">Acquires Comlab AG (rail comms), W-IE-NE-R, and <strong>Altimate</strong> (traffic/AFC software). Aggressive transportation vertical integration.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot hot"></div>
+        <div class="tl-year">Jan 2024</div>
+        <div class="tl-text">Landmark takeover of <strong>Katek SE</strong>. Adds GreenTec (EV, solar). Revenue jumps to €1.68B; headcount ~7,000.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot hot"></div>
+        <div class="tl-year">2025</div>
+        <div class="tl-text"><strong>COM business deconsolidated</strong> via JUMPtec/congatec deal. Low-margin IT/EMS exited. Revenue dips; margins surge.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Key platforms</div>
+    <div class="product-grid">
+      <div class="product-card">
+        <div class="product-icon" style="background:rgba(58,123,213,0.15);">🖥</div>
+        <div class="product-name">KontronOS</div>
+        <div class="product-desc">Industrial OS/device mgmt layer. EU CRA compliant. Target: 30M packages by 2028.</div>
+      </div>
+      <div class="product-card">
+        <div class="product-icon" style="background:rgba(196,50,50,0.15);">🛡</div>
+        <div class="product-name">KontronAI Shield</div>
+        <div class="product-desc">AI-powered edge cybersecurity. Firewall + IDS + ML intrusion for industrial and critical infrastructure.</div>
+      </div>
+      <div class="product-card">
+        <div class="product-icon" style="background:rgba(29,158,117,0.15);">🚆</div>
+        <div class="product-name">FRMCS / Rail</div>
+        <div class="product-desc">Next-gen digital railway comms. GSM-R market leader. €130M design wins; EU infra tailwinds.</div>
+      </div>
+      <div class="product-card">
+        <div class="product-icon" style="background:rgba(201,138,18,0.15);">🔗</div>
+        <div class="product-name">Susietec IoT</div>
+        <div class="product-desc">Enterprise IoT transformation toolset. Bridges hardware instrumentation with software analytics.</div>
+      </div>
+      <div class="product-card" style="grid-column: span 2;">
+        <div class="product-icon" style="background:rgba(107,79,181,0.15);">📡</div>
+        <div class="product-name">5G/NAD Connectivity Modules</div>
+        <div class="product-desc">High-speed 5G vehicle communication modules. Paired with FRMCS for next-gen connected transport ecosystem.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ROW 3: SWOT + Competitors -->
+<div class="grid-last">
+  <div class="card">
+    <div class="card-title">SWOT analysis</div>
+    <div class="swot">
+      <div class="swot-q">
+        <div class="swot-label">Strengths</div>
+        <ul class="swot-ul">
+          <li>Market leader in GSM-R/FRMCS rail</li>
+          <li>Software+Solutions = 46% of EBITDA</li>
+          <li>€2.28B order backlog; strong visibility</li>
+          <li>EU CRA positioning with KontronOS</li>
+          <li>Vertically integrated HW+SW+services</li>
+        </ul>
+      </div>
+      <div class="swot-q">
+        <div class="swot-label">Weaknesses</div>
+        <ul class="swot-ul">
+          <li>GreenTec division underperforming</li>
+          <li>Revenue decline from portfolio exits</li>
+          <li>Organic growth near flat (9M25: +0.1%)</li>
+          <li>Post-Katek integration complexity</li>
+          <li>Thin operating margins in HW segments</li>
+        </ul>
+      </div>
+      <div class="swot-q">
+        <div class="swot-label">Opportunities</div>
+        <ul class="swot-ul">
+          <li>EU defense spending surge (NATO 2%+)</li>
+          <li>Rail digitization mandates across Europe</li>
+          <li>Industrial cybersecurity regulation (CRA)</li>
+          <li>AI at the edge / smart factory buildout</li>
+          <li>Growing recurring SW/SLA revenue base</li>
+        </ul>
+      </div>
+      <div class="swot-q">
+        <div class="swot-label">Threats</div>
+        <ul class="swot-ul">
+          <li>Geopolitical / trade protectionism risk</li>
+          <li>Supply chain exposure in HW segments</li>
+          <li>Competition from hyperscaler edge push</li>
+          <li>Renewable energy margin pressure</li>
+          <li>Share price volatility (Oct 2025 event)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Competitive landscape</div>
+    <table class="comp-table">
+      <thead>
+        <tr>
+          <th>Company</th>
+          <th class="comp-focus">Focus</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="comp-name">Advantech</td>
+          <td class="comp-focus"><span class="tag tag-blue">Industrial IoT</span></td>
+          <td>Taiwanese; broad embedded portfolio; strong APAC. Direct HW overlap.</td>
+        </tr>
+        <tr>
+          <td class="comp-name">ADLINK Tech</td>
+          <td class="comp-focus"><span class="tag tag-blue">Embedded</span></td>
+          <td>Edge AI computing; defense-grade products; competes in aerospace/defense modules.</td>
+        </tr>
+        <tr>
+          <td class="comp-name">Curtiss-Wright</td>
+          <td class="comp-focus"><span class="tag tag-warn">Defense</span></td>
+          <td>US-centric; rugged defense electronics. VITA/SOSA/VPX systems — direct Kontron overlap.</td>
+        </tr>
+        <tr>
+          <td class="comp-name">Siemens (subset)</td>
+          <td class="comp-focus"><span class="tag tag-green">Rail / Auto</span></td>
+          <td>Competes in rail signaling and transportation. Much larger; indirect pressure on pricing.</td>
+        </tr>
+        <tr>
+          <td class="comp-name">congatec</td>
+          <td class="comp-focus"><span class="tag tag-purple">COM Modules</span></td>
+          <td>Now a <em>partner</em> — holds 96% of JUMPtec after Kontron's COM exit. Formerly a 2004 spin-off.</td>
+        </tr>
+        <tr>
+          <td class="comp-name">Wind River</td>
+          <td class="comp-focus"><span class="tag tag-blue">Industrial OS</span></td>
+          <td>VxWorks/Linux for embedded. Competes with KontronOS in industrial OS positioning.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <hr>
+    <div class="card-title" style="margin-bottom:10px;">Strategic tags</div>
+    <div>
+      <span class="tag tag-green">Defense ramp</span>
+      <span class="tag tag-green">Rail FRMCS</span>
+      <span class="tag tag-blue">EU CRA play</span>
+      <span class="tag tag-blue">Edge AI</span>
+      <span class="tag tag-warn">GreenTec restructure</span>
+      <span class="tag tag-purple">SW-margin pivot</span>
+      <span class="tag tag-red">COM exit complete</span>
+    </div>
+  </div>
+</div>
+
+</div><!-- /tab-overview -->
+
+<!-- KONTRON AMERICAS TAB -->
+<div id="tab-kontron-us" class="tab-pane">
+
+<div class="section-head">Kontron Americas — company profile</div>
+
+<!-- Identity strip -->
+<div class="card" style="margin-bottom:16px;">
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:0;">
+    <div style="padding-right:24px;border-right:1px solid var(--border);">
+      <div style="font-family:var(--mono);font-size:9px;font-weight:500;text-transform:uppercase;letter-spacing:0.1em;color:var(--text3);margin-bottom:8px;">Entity</div>
+      <div style="font-size:13px;color:var(--text);font-weight:500;margin-bottom:4px;">Kontron America, Inc.</div>
+      <div style="font-size:11px;color:var(--text2);line-height:1.6;">Wholly-owned subsidiary of Kontron AG (Austria). Operates as the US commercial and defense-facing arm of the global group.</div>
+    </div>
+    <div style="padding:0 24px;border-right:1px solid var(--border);">
+      <div style="font-family:var(--mono);font-size:9px;font-weight:500;text-transform:uppercase;letter-spacing:0.1em;color:var(--text3);margin-bottom:8px;">Headquarters</div>
+      <div style="font-size:13px;color:var(--text);font-weight:500;margin-bottom:4px;">San Diego, CA</div>
+      <div style="font-size:11px;color:var(--text2);line-height:1.6;">Founded in San Diego via 2010 acquisition of AP Labs — one of the leading rugged defense/aerospace system integrators at the time.</div>
+    </div>
+    <div style="padding:0 24px;border-right:1px solid var(--border);">
+      <div style="font-family:var(--mono);font-size:9px;font-weight:500;text-transform:uppercase;letter-spacing:0.1em;color:var(--text3);margin-bottom:8px;">Leadership</div>
+      <div style="font-size:13px;color:var(--text);font-weight:500;margin-bottom:4px;">Ted Christiansen, CEO</div>
+      <div style="font-size:11px;color:var(--text2);line-height:1.6;">Gary Shull directs US channel &amp; inside sales. Philipp Schulz (EVP Aerospace &amp; Defense, AG board) oversees global defense strategy including US.</div>
+    </div>
+    <div style="padding-left:24px;">
+      <div style="font-family:var(--mono);font-size:9px;font-weight:500;text-transform:uppercase;letter-spacing:0.1em;color:var(--text3);margin-bottom:8px;">Scale</div>
+      <div style="font-size:13px;color:var(--text);font-weight:500;margin-bottom:4px;">~75 US employees</div>
+      <div style="font-size:11px;color:var(--text2);line-height:1.6;">Small but strategically important subsidiary. US revenue not broken out separately — estimated in the $10–100M range. US is a designated growth priority for the group.</div>
+    </div>
+  </div>
+</div>
+
+<!-- Business lines -->
+<div class="section-head">US business lines</div>
+<div class="comp-deep-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+
+  <!-- Defense & Aerospace -->
+  <div class="comp-card" style="--cc:var(--amber);">
+    <div class="comp-card-head">
+      <div>
+        <div class="comp-card-name">Defense &amp; Aerospace</div>
+        <div class="comp-card-hq">VPX · SOSA · COTS · Mission Computing</div>
+      </div>
+      <span class="us-badge us-growing">Primary Focus</span>
+    </div>
+    <div class="comp-stat-row"><span class="comp-stat-key">Standards</span><span class="comp-stat-val">VITA, SOSA™, MOSA, OpenVPX</span></div>
+    <div class="comp-stat-row"><span class="comp-stat-key">Form factors</span><span class="comp-stat-val">3U &amp; 6U VPX, VME, COM Express</span></div>
+    <div class="comp-stat-row"><span class="comp-stat-key">US distributor</span><span class="comp-stat-val">Spirit Electronics (Sept 2025)</span></div>
+    <div class="comp-stat-row"><span class="comp-stat-key">Key partner</span><span class="comp-stat-val">EIZO Rugged Solutions (Oct 2025)</span></div>
+    <div class="comp-stat-row"><span class="comp-stat-key">Events</span><span class="comp-stat-val">AUSA 2025, MOSA Summit 2025</span></div>
+    <div class="comp-desc-text">
+      The deepest and oldest US line. Products include rugged 3U/6U VPX SBCs based on Intel Xeon D processors, SOSA-aligned compute nodes with 40G/100G Ethernet, Ethernet switch cards, and complete mission computers (COBALT™, DARC™ VX208, ApexVX). VPX SBC market is ~$210M in 2024 growing to ~$500M by 2030. Spirit Electronics handles distribution into prime contractors and integrators; EIZO partnership extends into GPU-accelerated platforms for AI-driven threat detection and situational awareness. Also driving VITA 65 OpenVPX and aligning with US DoD's MOSA mandate. Legacy is strong — acquired AP Labs (a seasoned San Diego defense integrator) in 2010.
+    </div>
+    <div class="overlap-grid">
+      <div class="overlap-item"><div class="overlap-label">Products</div><div class="overlap-val">VX305, VX307C, VX6011-S, StarVX™ HPEC, COBALT™ S1901, DARC™</div></div>
+      <div class="overlap-item"><div class="overlap-label">Gap vs rivals</div><div class="overlap-val">No major named US DoD prime programs publicly; behind Curtiss-Wright on program depth</div></div>
+    </div>
+  </div>
+
+  <!-- Broadband / Telecom -->
+  <div class="comp-card" style="--cc:var(--blue);">
+    <div class="comp-card-head">
+      <div>
+        <div class="comp-card-name">Broadband &amp; Telecom</div>
+        <div class="comp-card-hq">FTTP · XGS-PON · OLT/ONT · Wi-Fi</div>
+      </div>
+      <span class="us-badge us-growing">Active Expansion</span>
+    </div>
+    <div class="comp-stat-row"><span class="comp-stat-key">Key US customer</span><span class="comp-stat-val">Planet Networks (Feb 2025)</span></div>
+    <div class="comp-stat-row"><span class="comp-stat-key">Planet subscriber target</span><span class="comp-stat-val">100,000+ homes (NJ/NY/PA/VA)</span></div>
+    <div class="comp-stat-row"><span class="comp-stat-key">Technology</span><span class="comp-stat-val">10G XGS-PON, COMBO PON, Wi-Fi 7</span></div>
+    <div class="comp-stat-row"><span class="comp-stat-key">Speed delivered</span><span class="comp-stat-val">Up to 10 Gbit/s FTTP</span></div>
+    <div class="comp-stat-row"><span class="comp-stat-key">Prototype turnaround</span><span class="comp-stat-val">6 weeks (custom ONT for Planet)</span></div>
+    <div class="comp-desc-text">
+      This is the most surprising US business line — fiber broadband infrastructure. Kontron supplies OLTs (Optical Line Terminals), XGS-PON ONTs, and Wi-Fi 6/7 CPE gear to US ISPs deploying FTTP. The Planet Networks deal (Feb 2025) is the anchor — serving NJ, NY, PA, VA with a path to 100K+ homes. Kontron's core play here is an open, vendor-neutral platform that lets ISPs mix-and-match existing equipment rather than rip-and-replace. The 50% Wi-Fi performance improvement without replacing deployed ONTs was the proof point. This segment transfers directly from Kontron AG's deep European broadband infrastructure business, where they supply ISPs and telcos at scale.
+    </div>
+    <div class="overlap-grid">
+      <div class="overlap-item"><div class="overlap-label">Products</div><div class="overlap-val">OLTs, XGS-PON ONTs, Wi-Fi 6/7 CPE, broadband management software</div></div>
+      <div class="overlap-item"><div class="overlap-label">US opportunity</div><div class="overlap-val">US rural broadband buildout; BEAD program spending could be a major tailwind</div></div>
+    </div>
+  </div>
+
+  <!-- Industrial IoT / Edge AI -->
+  <div class="comp-card" style="--cc:var(--teal);">
+    <div class="comp-card-head">
+      <div>
+        <div class="comp-card-name">Industrial IoT &amp; Edge AI</div>
+        <div class="comp-card-hq">Box PCs · SBCs · Qualcomm · Windows IoT</div>
+      </div>
+      <span class="us-badge us-limited">Building</span>
+    </div>
+    <div class="comp-stat-row"><span class="comp-stat-key">Key partnership</span><span class="comp-stat-val">Qualcomm Technologies (Oct 2024)</span></div>
+    <div class="comp-stat-row"><span class="comp-stat-key">OS licensing</span><span class="comp-stat-val">Windows IoT (Microsoft, July 2024)</span></div>
+    <div class="comp-stat-row"><span class="comp-stat-key">Distribution</span><span class="comp-stat-val">Mouser Electronics, Impact Components</span></div>
+    <div class="comp-stat-row"><span class="comp-stat-key">US verticals</span><span class="comp-stat-val">Medical, industrial automation</span></div>
+    <div class="comp-stat-row"><span class="comp-stat-key">Form factors</span><span class="comp-stat-val">KBox series, SBCs, COM Express</span></div>
+    <div class="comp-desc-text">
+      The industrial embedded computing catalog for US OEMs and system integrators — KBox rugged box PCs, industrial SBCs, COM Express modules for medical imaging, factory automation, smart city, and transportation. The Qualcomm partnership (announced at Qualcomm's Age of Industrial Intelligence event, Austin TX, Oct 2024) brings Qualcomm's mobile/AI silicon into Kontron's rugged hardware ecosystem for edge computing deployments. Windows IoT licensing deal extends Kontron Americas' ability to support US customers who need Windows-based embedded platforms. Mouser and Impact Components provide broad catalog distribution. This is the most competitive lane — Advantech owns it in the US — but Kontron is present.
+    </div>
+    <div class="overlap-grid">
+      <div class="overlap-item"><div class="overlap-label">Products</div><div class="overlap-val">KBox E/C series, 2.5" SBC-AML/ADN, COM Express Mini Type 10</div></div>
+      <div class="overlap-item"><div class="overlap-label">Challenge</div><div class="overlap-val">Advantech has far deeper US OEM relationships and catalog breadth</div></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Distribution network -->
+<div class="section-head">US distribution network — post-2025 restructure</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
+  <div class="card">
+    <div class="card-title">Channel partners</div>
+    <div class="comp-stat-row"><span class="comp-stat-key" style="font-weight:500;color:var(--text);">Spirit Electronics</span><span class="comp-stat-val"><span class="tag tag-warn">Defense / Aerospace</span></span></div>
+    <div style="font-size:11px;color:var(--text2);padding:4px 0 10px;line-height:1.5;border-bottom:1px solid rgba(255,255,255,0.04);">Appointed Sept 2025. Value-added distributor with deep prime contractor relationships. Handles rugged COTS mission computers, VPX SBCs, avionics platforms. Primary US defense channel.</div>
+    <div class="comp-stat-row" style="margin-top:6px;"><span class="comp-stat-key" style="font-weight:500;color:var(--text);">Mouser Electronics</span><span class="comp-stat-val"><span class="tag tag-blue">Broad Catalog</span></span></div>
+    <div style="font-size:11px;color:var(--text2);padding:4px 0 10px;line-height:1.5;border-bottom:1px solid rgba(255,255,255,0.04);">Global electronics distributor; brings Kontron SBCs, COMs, and embedded modules into the broad US engineering and OEM market. High reach, lower specialization.</div>
+    <div class="comp-stat-row" style="margin-top:6px;"><span class="comp-stat-key" style="font-weight:500;color:var(--text);">Impact Components</span><span class="comp-stat-val"><span class="tag tag-blue">Industrial / Med</span></span></div>
+    <div style="font-size:11px;color:var(--text2);padding:4px 0 10px;line-height:1.5;border-bottom:1px solid rgba(255,255,255,0.04);">Specialty distributor focused on industrial and medical embedded markets. Adds vertical depth in healthcare and automation segments.</div>
+    <div class="comp-stat-row" style="margin-top:6px;"><span class="comp-stat-key" style="font-weight:500;color:var(--text);">WDL Systems</span><span class="comp-stat-val"><span class="tag tag-warn">Defense Systems</span></span></div>
+    <div style="font-size:11px;color:var(--text2);padding:4px 0 6px;line-height:1.5;">Defense-focused systems integrator/distributor. Complements Spirit Electronics for full defense aerospace channel coverage.</div>
+  </div>
+  <div class="card">
+    <div class="card-title">Why the Nov 2025 distribution reset matters</div>
+    <div style="font-size:12px;color:var(--text2);line-height:1.7;">
+      Prior to 2025, Kontron Americas used broad Arrow/Avnet distribution for embedded modules — the same channels everyone uses. When they divested the COM module business to congatec (who now holds those Arrow/Avnet slots), Kontron had to rebuild US market access from scratch.
+      <br><br>
+      The new model is deliberately narrow: four specialized partners, each owning a vertical slice rather than trying to serve everything through catalog distributors. This is a bet that <strong style="color:var(--text);">depth beats breadth</strong> in the US market — Spirit's prime contractor relationships are worth more than Avnet's shelf space if you're trying to win defense programs.
+      <br><br>
+      The risk is that the transition period leaves gaps. congatec now controls the Arrow/Avnet COM module channel that was previously Kontron's. <strong style="color:#e86060;">Kontron Americas is, in effect, rebuilding its US distribution from zero</strong> in the module market while trying to gain ground in defense systems through Spirit and WDL.
+      <br><br>
+      The claim to "broadest embedded module roadmap in the western hemisphere" is the strategic counterweight — positioning the new Kontron+congatec ecosystem as offering more options than any single vendor, even if Kontron itself no longer controls all the pieces.
+    </div>
+  </div>
+</div>
+
+<!-- Key US partnerships & deals -->
+<div class="section-head">Key US partnerships &amp; recent deals</div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px;">
+  <div class="comp-card" style="--cc:var(--blue);">
+    <div class="comp-card-name" style="font-size:14px;margin-bottom:4px;">Planet Networks</div>
+    <div class="comp-card-hq" style="margin-bottom:10px;">Feb 2025 · FTTP Broadband · NJ/NY/PA/VA</div>
+    <div class="comp-stat-row"><span class="comp-stat-key">Deal type</span><span class="comp-stat-val">Supply agreement</span></div>
+    <div class="comp-stat-row"><span class="comp-stat-key">Target homes</span><span class="comp-stat-val">100,000+ (3yr)</span></div>
+    <div class="comp-stat-row"><span class="comp-stat-key">Speed</span><span class="comp-stat-val">Up to 10Gbit/s XGS-PON</span></div>
+    <div class="comp-desc-text">End-to-end FTTP stack: OLTs, ONTs, Wi-Fi 7 CPE. Prototype delivered in 6 weeks. Achieved 50% Wi-Fi uplift without replacing deployed ONTs. First major US broadband reference win for Kontron Americas.</div>
+  </div>
+  <div class="comp-card" style="--cc:var(--purple);">
+    <div class="comp-card-name" style="font-size:14px;margin-bottom:4px;">Qualcomm Technologies</div>
+    <div class="comp-card-hq" style="margin-bottom:10px;">Oct 2024 · Edge AI · Austin, TX event</div>
+    <div class="comp-stat-row"><span class="comp-stat-key">Announced</span><span class="comp-stat-val">Age of Industrial Intelligence</span></div>
+    <div class="comp-stat-row"><span class="comp-stat-key">Focus</span><span class="comp-stat-val">Edge computing + AI silicon</span></div>
+    <div class="comp-stat-row"><span class="comp-stat-key">Scope</span><span class="comp-stat-val">Rugged embedded + Qualcomm SoC</span></div>
+    <div class="comp-desc-text">Combines Kontron's rugged embedded hardware with Qualcomm's mobile/AI processor roadmap. Targets AI-at-the-edge use cases in industrial and transportation. Signals intent to compete in the AI edge hardware space.</div>
+  </div>
+  <div class="comp-card" style="--cc:var(--amber);">
+    <div class="comp-card-name" style="font-size:14px;margin-bottom:4px;">EIZO Rugged Solutions</div>
+    <div class="comp-card-hq" style="margin-bottom:10px;">Oct 2025 · Defense · AUSA Annual Meeting</div>
+    <div class="comp-stat-row"><span class="comp-stat-key">Announced at</span><span class="comp-stat-val">AUSA 2025, Washington DC</span></div>
+    <div class="comp-stat-row"><span class="comp-stat-key">EIZO focus</span><span class="comp-stat-val">NVIDIA GPU · MIL-STD-810</span></div>
+    <div class="comp-stat-row"><span class="comp-stat-key">Joint offering</span><span class="comp-stat-val">CPU+GPU VPX platforms</span></div>
+    <div class="comp-desc-text">Extends Kontron VPX systems with EIZO's GPGPU acceleration (NVIDIA Preferred Partner). Validated, joint SOSA-compliant platforms for AI-driven threat detection and situational awareness. Demo'd live at AUSA with TSN synchronization.</div>
+  </div>
+  <div class="comp-card" style="--cc:var(--teal);">
+    <div class="comp-card-name" style="font-size:14px;margin-bottom:4px;">Microsoft (Windows IoT)</div>
+    <div class="comp-card-hq" style="margin-bottom:10px;">July 2024 · Software · North America</div>
+    <div class="comp-stat-row"><span class="comp-stat-key">Deal type</span><span class="comp-stat-val">Licensing agreement</span></div>
+    <div class="comp-stat-row"><span class="comp-stat-key">Scope</span><span class="comp-stat-val">Windows IoT for US customers</span></div>
+    <div class="comp-stat-row"><span class="comp-stat-key">Impact</span><span class="comp-stat-val">OS-level support capability</span></div>
+    <div class="comp-desc-text">Allows Kontron Americas to support US OEM customers deploying Windows IoT on Kontron hardware platforms. Removes a key procurement friction point — customers no longer need to manage OS licensing separately.</div>
+  </div>
+  <div class="comp-card" style="--cc:var(--red);">
+    <div class="comp-card-name" style="font-size:14px;margin-bottom:4px;">Spirit Electronics</div>
+    <div class="comp-card-hq" style="margin-bottom:10px;">Sept 2025 · Defense Aerospace · Authorized Distributor</div>
+    <div class="comp-stat-row"><span class="comp-stat-key">Spirit specialty</span><span class="comp-stat-val">Hi-rel supply chain services</span></div>
+    <div class="comp-stat-row"><span class="comp-stat-key">Access</span><span class="comp-stat-val">Prime defense contractor network</span></div>
+    <div class="comp-stat-row"><span class="comp-stat-key">Products covered</span><span class="comp-stat-val">VPX SBCs, mission computers, avionics</span></div>
+    <div class="comp-desc-text">Purpose-built for the defense aerospace market. Spirit's value-add is deep relationships with primes and supply chain integrity — critical for programs with long qualification cycles and strict sourcing requirements. COTS access model shortens Kontron's design-win cycle.</div>
+  </div>
+  <div class="comp-card" style="--cc:var(--text3);">
+    <div class="comp-card-name" style="font-size:14px;margin-bottom:4px;">congatec (JUMPtec)</div>
+    <div class="comp-card-hq" style="margin-bottom:10px;">2025 · Strategic Partner + Competitor · ITAR-capable EMS</div>
+    <div class="comp-stat-row"><span class="comp-stat-key">congatec US HQ</span><span class="comp-stat-val">San Diego, CA</span></div>
+    <div class="comp-stat-row"><span class="comp-stat-key">ITAR manufacturing</span><span class="comp-stat-val">Via congatec EMS (Western)</span></div>
+    <div class="comp-stat-row"><span class="comp-stat-key">aReady.YOURS</span><span class="comp-stat-val">Joint OEM dev program (Mar 2026)</span></div>
+    <div class="comp-desc-text">The structurally complex one. congatec holds Kontron's former JUMPtec module business and now provides ITAR-capable EMS manufacturing that Kontron relies on for US defense customers. They compete on modules but cooperate on integrated systems. March 2026 aReady.YOURS program deepens the OEM co-development relationship.</div>
+  </div>
+</div>
+
+<!-- US product catalog -->
+<div class="section-head">US product catalog — key hardware lines</div>
+<div class="card" style="margin-bottom:16px;">
+  <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;">
+    <div style="padding-right:20px;border-right:1px solid var(--border);">
+      <div style="font-family:var(--mono);font-size:9px;font-weight:500;text-transform:uppercase;letter-spacing:0.1em;color:var(--amber);margin-bottom:10px;">VPX / Defense</div>
+      <div class="comp-stat-row"><span class="comp-stat-key">VX307C</span><span class="comp-stat-val">3U, Xeon D, 100GbE</span></div>
+      <div class="comp-stat-row"><span class="comp-stat-key">VX305C/H-40G</span><span class="comp-stat-val">3U OpenVPX, 40GbE</span></div>
+      <div class="comp-stat-row"><span class="comp-stat-key">VX6011-S</span><span class="comp-stat-val">6U VPX high-perf compute</span></div>
+      <div class="comp-stat-row"><span class="comp-stat-key">COBALT™ S1901</span><span class="comp-stat-val">Rugged mission computer</span></div>
+      <div class="comp-stat-row"><span class="comp-stat-key">DARC™ VX208</span><span class="comp-stat-val">Armored vehicle situational awareness</span></div>
+      <div class="comp-stat-row"><span class="comp-stat-key">ApexVX</span><span class="comp-stat-val">Multi-mission rugged computer</span></div>
+      <div class="comp-stat-row"><span class="comp-stat-key">StarVX™ HPEC</span><span class="comp-stat-val">High-perf embedded computing platform</span></div>
+    </div>
+    <div style="padding:0 20px;border-right:1px solid var(--border);">
+      <div style="font-family:var(--mono);font-size:9px;font-weight:500;text-transform:uppercase;letter-spacing:0.1em;color:var(--blue2);margin-bottom:10px;">Broadband / Telecom</div>
+      <div class="comp-stat-row"><span class="comp-stat-key">OLTs</span><span class="comp-stat-val">10G XGS-PON, COMBO PON</span></div>
+      <div class="comp-stat-row"><span class="comp-stat-key">ONTs</span><span class="comp-stat-val">XGS-PON, custom PoE/ruggedized</span></div>
+      <div class="comp-stat-row"><span class="comp-stat-key">CPE</span><span class="comp-stat-val">Mesh Wi-Fi 6 &amp; Wi-Fi 7</span></div>
+      <div class="comp-stat-row"><span class="comp-stat-key">Management SW</span><span class="comp-stat-val">Broadband mgmt platform</span></div>
+      <div style="margin-top:12px;font-size:10px;color:var(--text3);line-height:1.5;">Open standards platform — supports multi-vendor ONT interop. Field-proven in EU broadband deployments; now entering US via ISP partnerships.</div>
+    </div>
+    <div style="padding:0 20px;border-right:1px solid var(--border);">
+      <div style="font-family:var(--mono);font-size:9px;font-weight:500;text-transform:uppercase;letter-spacing:0.1em;color:var(--teal);margin-bottom:10px;">Industrial / Edge</div>
+      <div class="comp-stat-row"><span class="comp-stat-key">KBox E-430</span><span class="comp-stat-val">Fanless rugged box PC</span></div>
+      <div class="comp-stat-row"><span class="comp-stat-key">KBox C-104-RPL</span><span class="comp-stat-val">Modular, 13th Gen Intel</span></div>
+      <div class="comp-stat-row"><span class="comp-stat-key">2.5" SBC-AML/ADN</span><span class="comp-stat-val">Ultra-compact SBC, Intel Atom/Core</span></div>
+      <div class="comp-stat-row"><span class="comp-stat-key">COM Express Mini T10</span><span class="comp-stat-val">13th Gen Intel Core, 2.5GbE TSN</span></div>
+      <div class="comp-stat-row"><span class="comp-stat-key">COM-HPC Server</span><span class="comp-stat-val">COMh- series, high-perf edge server</span></div>
+      <div class="comp-stat-row"><span class="comp-stat-key">IB17M-W 5G M.2</span><span class="comp-stat-val">Made-in-Germany 5G module</span></div>
+    </div>
+    <div style="padding-left:20px;">
+      <div style="font-family:var(--mono);font-size:9px;font-weight:500;text-transform:uppercase;letter-spacing:0.1em;color:var(--purple);margin-bottom:10px;">Software / OS</div>
+      <div class="comp-stat-row"><span class="comp-stat-key">KontronOS</span><span class="comp-stat-val">Industrial OS, EU CRA aligned</span></div>
+      <div class="comp-stat-row"><span class="comp-stat-key">KontronAI Shield</span><span class="comp-stat-val">AI-powered edge cybersecurity</span></div>
+      <div class="comp-stat-row"><span class="comp-stat-key">Windows IoT</span><span class="comp-stat-val">Licensed for US customers (2024)</span></div>
+      <div class="comp-stat-row"><span class="comp-stat-key">Susietec</span><span class="comp-stat-val">IoT transformation toolset</span></div>
+      <div class="comp-stat-row"><span class="comp-stat-key">LTS Services</span><span class="comp-stat-val">15-year lifecycle support</span></div>
+      <div style="margin-top:12px;font-size:10px;color:var(--text3);line-height:1.5;">KontronOS targets 30M package deployments by 2028. US rollout is nascent — EU CRA compliance is the primary driver, but Windows IoT licensing extends software reach to US OEMs who need it.</div>
+    </div>
+  </div>
+</div>
+
+<!-- US strategic assessment -->
+<div class="section-head">US strategic assessment</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
+  <div class="card">
+    <div class="card-title">Where Kontron Americas is winning</div>
+    <div class="comp-stat-row"><span class="comp-stat-key" style="color:var(--teal);">✓ Broadband infrastructure</span><span class="comp-stat-val" style="color:var(--teal);">Differentiated</span></div>
+    <div style="font-size:11px;color:var(--text2);padding:4px 0 10px;line-height:1.5;border-bottom:1px solid rgba(255,255,255,0.04);">Planet Networks deal is a real win with a replicable model. US ISP FTTP buildout is a multi-billion dollar opportunity and Kontron has a proven, interoperable stack that incumbent telco vendors can't easily match on flexibility and speed.</div>
+    <div class="comp-stat-row" style="margin-top:6px;"><span class="comp-stat-key" style="color:var(--teal);">✓ Defense VPX / SOSA alignment</span><span class="comp-stat-val" style="color:var(--teal);">Credible</span></div>
+    <div style="font-size:11px;color:var(--text2);padding:4px 0 10px;line-height:1.5;border-bottom:1px solid rgba(255,255,255,0.04);">SOSA-aligned products, Spirit Electronics distribution, AUSA presence, and EIZO GPU partnership put Kontron on the consideration list for US defense integrators. Not winning programs yet at Curtiss-Wright scale, but the foundation is being built.</div>
+    <div class="comp-stat-row" style="margin-top:6px;"><span class="comp-stat-key" style="color:var(--teal);">✓ Western supply chain narrative</span><span class="comp-stat-val" style="color:var(--teal);">Timely</span></div>
+    <div style="font-size:11px;color:var(--text2);padding:4px 0 6px;line-height:1.5;">US DoD and defense primes are actively de-risking from Asian supply chains. "Designed and produced in the Western hemisphere" is exactly the right message for 2025 and beyond. congatec's ITAR-capable EMS supports this.</div>
+  </div>
+  <div class="card">
+    <div class="card-title">Where Kontron Americas is challenged</div>
+    <div class="comp-stat-row"><span class="comp-stat-key" style="color:var(--red);">✗ Distribution rebuild mid-stream</span><span class="comp-stat-val" style="color:var(--red);">High risk</span></div>
+    <div style="font-size:11px;color:var(--text2);padding:4px 0 10px;line-height:1.5;border-bottom:1px solid rgba(255,255,255,0.04);">Losing Arrow/Avnet catalog placement when congatec took JUMPtec is a real setback in the US industrial OEM market. Mouser and Impact Components partially offset this but don't replicate the reach. The new model is unproven.</div>
+    <div class="comp-stat-row" style="margin-top:6px;"><span class="comp-stat-key" style="color:var(--red);">✗ No major US DoD program wins disclosed</span><span class="comp-stat-val" style="color:var(--red);">Gap</span></div>
+    <div style="font-size:11px;color:var(--text2);padding:4px 0 10px;line-height:1.5;border-bottom:1px solid rgba(255,255,255,0.04);">Curtiss-Wright names programs — Stryker, Columbia-class, F-35 adjacent. Kontron Americas names distributors and partnerships. That gap reflects where they are in the US defense qualification cycle: building, not shipping at program scale.</div>
+    <div class="comp-stat-row" style="margin-top:6px;"><span class="comp-stat-key" style="color:var(--red);">✗ Small US headcount</span><span class="comp-stat-val" style="color:var(--red);">Constraining</span></div>
+    <div style="font-size:11px;color:var(--text2);padding:4px 0 6px;line-height:1.5;">~75 US employees is thin for a company trying to compete across defense aerospace, broadband, and industrial IoT simultaneously. Requires channel partners to carry weight that competitors' larger US teams handle internally.</div>
+  </div>
+</div>
+
+</div><!-- /tab-kontron-us -->
+
+<!-- COMPETITORS TAB -->
+<div id="tab-competitors" class="tab-pane">
+
+<div class="section-head">US market penetration — direct competitors</div>
+
+<div class="comp-deep-grid">
+
+  <!-- Curtiss-Wright -->
+  <div class="comp-card" style="--cc: #c98a12;">
+    <div class="comp-card-head">
+      <div>
+        <div class="comp-card-name">Curtiss-Wright</div>
+        <div class="comp-card-hq">Davidson, NC · NYSE: CW · Founded 1929</div>
+      </div>
+      <span class="us-badge us-strong">US Dominant</span>
+    </div>
+    <div class="comp-stat-row"><span class="comp-stat-key">Revenue (FY24)</span><span class="comp-stat-val">~$3.1B</span></div>
+    <div class="comp-stat-row"><span class="comp-stat-key">US revenue share</span><span class="comp-stat-val">~73%</span></div>
+    <div class="comp-stat-row"><span class="comp-stat-key">Defense Electronics seg.</span><span class="comp-stat-val">~$900M</span></div>
+    <div class="comp-stat-row"><span class="comp-stat-key">US DoD embedded computing</span><span class="comp-stat-val">Core business</span></div>
+    <div class="comp-stat-row"><span class="comp-stat-key">FY25 guidance</span><span class="comp-stat-val">$3.34–3.39B (+7–8%)</span></div>
+    <div class="comp-desc-text">The most direct US-market competitor to Kontron's defense/aerospace ambitions. Dominates VPX single-board computer market; deeply embedded in US DoD programs — Virginia-class subs, Columbia-class, F-35, Stryker, helicopter platforms. Operates SOSA/VITA open standards which Kontron is now actively pursuing. 73% of revenue is US-generated. Kontron is playing catch-up in this lane.</div>
+    <div class="overlap-grid">
+      <div class="overlap-item"><div class="overlap-label">Direct overlap</div><div class="overlap-val">VPX/SOSA rugged computing, defense embedded, C5ISR</div></div>
+      <div class="overlap-item"><div class="overlap-label">Kontron gap</div><div class="overlap-val">Far smaller DoD program penetration; no major US prime contracts</div></div>
+    </div>
+  </div>
+
+  <!-- Advantech -->
+  <div class="comp-card" style="--cc: #3a7bd5;">
+    <div class="comp-card-head">
+      <div>
+        <div class="comp-card-name">Advantech</div>
+        <div class="comp-card-hq">Taipei, Taiwan · TPE: 2395 · Founded 1983</div>
+      </div>
+      <span class="us-badge us-strong">US Entrenched</span>
+    </div>
+    <div class="comp-stat-row"><span class="comp-stat-key">Revenue (FY24)</span><span class="comp-stat-val">~$1.87B</span></div>
+    <div class="comp-stat-row"><span class="comp-stat-key">Americas revenue share</span><span class="comp-stat-val">~31% (FY24)</span></div>
+    <div class="comp-stat-row"><span class="comp-stat-key">Americas Q1 2025 growth</span><span class="comp-stat-val">+23% YoY</span></div>
+    <div class="comp-stat-row"><span class="comp-stat-key">New US HQ campus</span><span class="comp-stat-val">$96.5M investment (2025)</span></div>
+    <div class="comp-stat-row"><span class="comp-stat-key">US market est. size</span><span class="comp-stat-val">>38% of $21B global mkt</span></div>
+    <div class="comp-desc-text">Strongest embedded industrial IoT competitor globally and a major US presence. Americas generates roughly $580M annually. Actively investing to deepen US footprint — new North American HQ campus, local assembly, channel partnerships. Competes across virtually every Kontron vertical: industrial automation, medical, transportation, energy. Kontron and Advantech are near-identical in revenue scale but Advantech is far more established in US distribution.</div>
+    <div class="overlap-grid">
+      <div class="overlap-item"><div class="overlap-label">Direct overlap</div><div class="overlap-val">Industrial PCs, SBCs, IoT gateways, edge computing platforms</div></div>
+      <div class="overlap-item"><div class="overlap-label">Advantech edge</div><div class="overlap-val">Broader US VAR network; stronger brand recognition in US industrial OEM market</div></div>
+    </div>
+  </div>
+
+  <!-- Wind River -->
+  <div class="comp-card" style="--cc: #6b4fb5;">
+    <div class="comp-card-head">
+      <div>
+        <div class="comp-card-name">Wind River</div>
+        <div class="comp-card-hq">Alameda, CA · Private (Aptiv) · Founded 1981</div>
+      </div>
+      <span class="us-badge us-strong">US Native</span>
+    </div>
+    <div class="comp-stat-row"><span class="comp-stat-key">Primary market</span><span class="comp-stat-val">United States</span></div>
+    <div class="comp-stat-row"><span class="comp-stat-key">IoT/embedded OS share</span><span class="comp-stat-val">28.9% global (VDC 2025)</span></div>
+    <div class="comp-stat-row"><span class="comp-stat-key">Next nearest competitor</span><span class="comp-stat-val">13.5% share</span></div>
+    <div class="comp-stat-row"><span class="comp-stat-key">VxWorks installed base</span><span class="comp-stat-val">Billions of devices</span></div>
+    <div class="comp-stat-row"><span class="comp-stat-key">Key verticals</span><span class="comp-stat-val">Aerospace, defense, auto, med</span></div>
+    <div class="comp-desc-text">The incumbent in US industrial operating systems — VxWorks has been the standard RTOS in US aerospace, defense, and medical for 40+ years. NASA missions, Mars rovers, F-35 avionics, submarine systems. Kontron's KontronOS is the upstart here, targeting the same industrial OS market. Wind River's moat is massive installed base and safety certifications. Aptiv (automotive) acquired Wind River in 2018 for ~$4.3B.</div>
+    <div class="overlap-grid">
+      <div class="overlap-item"><div class="overlap-label">Direct overlap</div><div class="overlap-val">Industrial OS, edge software, device lifecycle management</div></div>
+      <div class="overlap-item"><div class="overlap-label">Wind River edge</div><div class="overlap-val">40yr certification legacy; deepest US defense software penetration</div></div>
+    </div>
+  </div>
+
+  <!-- ADLINK -->
+  <div class="comp-card" style="--cc: #1d9e75;">
+    <div class="comp-card-head">
+      <div>
+        <div class="comp-card-name">ADLINK Technology</div>
+        <div class="comp-card-hq">San Jose, CA + Taipei · TPE: 6166 · Founded 1995</div>
+      </div>
+      <span class="us-badge us-growing">US Growing</span>
+    </div>
+    <div class="comp-stat-row"><span class="comp-stat-key">Revenue (TTM)</span><span class="comp-stat-val">~$373M</span></div>
+    <div class="comp-stat-row"><span class="comp-stat-key">APAC revenue share</span><span class="comp-stat-val">~45%</span></div>
+    <div class="comp-stat-row"><span class="comp-stat-key">Americas + Europe</span><span class="comp-stat-val">Growing, ~55% combined</span></div>
+    <div class="comp-stat-row"><span class="comp-stat-key">US office</span><span class="comp-stat-val">San Jose, CA (HQ Americas)</span></div>
+    <div class="comp-stat-row"><span class="comp-stat-key">Focus shift</span><span class="comp-stat-val">Edge AI, defense aerospace</span></div>
+    <div class="comp-desc-text">Smaller than Kontron but punching above its weight in edge AI hardware. Actively pivoting from component supplier to full-stack edge AI solutions — NEON series, rugged defense-grade embedded platforms. Growing US defense and aerospace presence; exhibiting at US trade shows and pursuing SOSA-compliant products. Revenue scale is roughly 4× smaller than Kontron but the trajectory in defense aerospace is directly competitive.</div>
+    <div class="overlap-grid">
+      <div class="overlap-item"><div class="overlap-label">Direct overlap</div><div class="overlap-val">Rugged embedded, edge AI platforms, defense-grade COMs</div></div>
+      <div class="overlap-item"><div class="overlap-label">ADLINK edge</div><div class="overlap-val">More aggressive edge AI positioning; lower price points in some segments</div></div>
+    </div>
+  </div>
+
+  <!-- congatec -->
+  <div class="comp-card" style="--cc: #c43232;">
+    <div class="comp-card-head">
+      <div>
+        <div class="comp-card-name">congatec</div>
+        <div class="comp-card-hq">Deggendorf, Germany · Private (DBAG) · Founded 2004</div>
+      </div>
+      <span class="us-badge us-growing">US Expanding</span>
+    </div>
+    <div class="comp-stat-row"><span class="comp-stat-key">US office</span><span class="comp-stat-val">San Diego, CA</span></div>
+    <div class="comp-stat-row"><span class="comp-stat-key">JUMPtec stake</span><span class="comp-stat-val">96% (acquired from Kontron)</span></div>
+    <div class="comp-stat-row"><span class="comp-stat-key">US distribution</span><span class="comp-stat-val">Arrow, Avnet channels</span></div>
+    <div class="comp-stat-row"><span class="comp-stat-key">US focus</span><span class="comp-stat-val">Aerospace, defense, medical</span></div>
+    <div class="comp-stat-row"><span class="comp-stat-key">Kontron relationship</span><span class="comp-stat-val">Partner + competitor</span></div>
+    <div class="comp-desc-text">The most nuanced entry — simultaneously Kontron's largest strategic partner and a direct competitor in US embedded module markets. Acquired Kontron's COM business (JUMPtec) in 2025 and now controls that distribution in the US via Arrow and Avnet. Actively exhibiting at embedded world North America; geographic focus explicitly targets North America and EMEA. The aReady.YOURS partnership with Kontron keeps them aligned on OEM solutions but they compete for the same US module customers.</div>
+    <div class="overlap-grid">
+      <div class="overlap-item"><div class="overlap-label">Direct overlap</div><div class="overlap-val">COM express modules, embedded OEM platforms, US aerospace/defense</div></div>
+      <div class="overlap-item"><div class="overlap-label">Dynamic</div><div class="overlap-val">Partner on systems; competitor on modules — unusual coopetition structure</div></div>
+    </div>
+  </div>
+
+  <!-- Kontron Americas -->
+  <div class="comp-card" style="--cc: #d4521a;">
+    <div class="comp-card-head">
+      <div>
+        <div class="comp-card-name">Kontron Americas</div>
+        <div class="comp-card-hq">San Diego, CA · Subsidiary of Kontron AG</div>
+      </div>
+      <span class="us-badge us-limited">Building Presence</span>
+    </div>
+    <div class="comp-stat-row"><span class="comp-stat-key">US HQ</span><span class="comp-stat-val">San Diego, CA</span></div>
+    <div class="comp-stat-row"><span class="comp-stat-key">Key US partners (2025)</span><span class="comp-stat-val">Spirit, Mouser, Impact, WDL</span></div>
+    <div class="comp-stat-row"><span class="comp-stat-key">US strategy shift</span><span class="comp-stat-val">Nov 2025 distribution reboot</span></div>
+    <div class="comp-stat-row"><span class="comp-stat-key">US growth markets</span><span class="comp-stat-val">Aerospace, defense, medical</span></div>
+    <div class="comp-stat-row"><span class="comp-stat-key">Planet Networks deal</span><span class="comp-stat-val">FTTP fiber, NJ/NY/PA/VA</span></div>
+    <div class="comp-desc-text">Kontron's own US arm — relevant here as context for how Kontron itself stacks up. The November 2025 US distribution strategy reset (abandoning broad distribution for specialized partners) signals they know the old approach wasn't working. Spirit Electronics for defense aerospace, Mouser for broader reach. The Qualcomm edge AI partnership and Microsoft Windows IoT licensing deal (2024) show real US market ambition, but they are considerably behind Curtiss-Wright and Advantech in actual US program wins and channel depth.</div>
+    <div class="overlap-grid">
+      <div class="overlap-item"><div class="overlap-label">US strengths</div><div class="overlap-val">ITAR-capable EMS via congatec; broadest western COM roadmap claim</div></div>
+      <div class="overlap-item"><div class="overlap-label">US gap</div><div class="overlap-val">Limited DoD program history; new distribution model unproven</div></div>
+    </div>
+  </div>
+
+</div><!-- /comp-deep-grid -->
+
+<!-- Threat matrix -->
+<div class="section-head">US competitive threat to Kontron</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
+  <div class="card">
+    <div class="card-title">Threat level by competitor</div>
+    <div class="threat-bar-row">
+      <span class="threat-name">Curtiss-Wright</span>
+      <div class="threat-track"><div class="threat-fill" style="width:92%;background:#c98a12;"></div></div>
+      <span class="threat-level" style="color:#e8a830;">Very High</span>
+    </div>
+    <div class="threat-bar-row">
+      <span class="threat-name">Wind River</span>
+      <div class="threat-track"><div class="threat-fill" style="width:85%;background:#6b4fb5;"></div></div>
+      <span class="threat-level" style="color:#a08fdb;">High</span>
+    </div>
+    <div class="threat-bar-row">
+      <span class="threat-name">Advantech</span>
+      <div class="threat-track"><div class="threat-fill" style="width:82%;background:#3a7bd5;"></div></div>
+      <span class="threat-level" style="color:var(--blue2);">High</span>
+    </div>
+    <div class="threat-bar-row">
+      <span class="threat-name">congatec</span>
+      <div class="threat-track"><div class="threat-fill" style="width:55%;background:#c43232;"></div></div>
+      <span class="threat-level" style="color:#e86060;">Medium</span>
+    </div>
+    <div class="threat-bar-row">
+      <span class="threat-name">ADLINK</span>
+      <div class="threat-track"><div class="threat-fill" style="width:42%;background:#1d9e75;"></div></div>
+      <span class="threat-level" style="color:#3ec995;">Growing</span>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Kontron US positioning — bottom line</div>
+    <div class="comp-desc-text" style="margin-top:0;padding-top:0;border-top:none;">
+      Kontron Americas is real but nascent. They have a San Diego office, ITAR-capable manufacturing via congatec, and a 2025 distribution network rebuild — all signals of genuine US ambition. But they are operating against deeply entrenched incumbents.
+      <br><br>
+      <strong style="color:var(--text);">Defense:</strong> Curtiss-Wright owns the US DoD embedded computing relationship. Kontron's VITA/SOSA/MOSA push is the right play but they're years behind on program qualification cycles.
+      <br><br>
+      <strong style="color:var(--text);">Industrial IoT:</strong> Advantech has a far broader US distribution footprint and is actively investing in US manufacturing. Kontron's US industrial OEM reach is thin by comparison.
+      <br><br>
+      <strong style="color:var(--text);">Software/OS:</strong> Wind River's 40-year US installed base in aerospace and defense is a near-impenetrable moat for KontronOS to crack in the near term.
+      <br><br>
+      <strong style="color:#3ec995;">The play:</strong> Kontron's real US opportunity is in rail/transit (less entrenched competition), and in riding the EU CRA compliance wave for European OEMs selling into the US market — not a frontal assault on defense embedded.
+    </div>
+  </div>
+</div>
+
+</div><!-- /tab-competitors -->
+
+<!-- MARKET & INDUSTRY TAB -->
+<div id="tab-market" class="tab-pane">
+
+<div class="section-head">Market sizing — Kontron's addressable space</div>
+<div class="kpi-grid" style="grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:28px;">
+  <div class="kpi" style="--kpi-color:var(--blue);">
+    <div class="kpi-label">Embedded Computing</div>
+    <div class="kpi-value">$112B</div>
+    <div class="kpi-delta up">2024 · +7% CAGR to 2032</div>
+  </div>
+  <div class="kpi" style="--kpi-color:var(--teal);">
+    <div class="kpi-label">Industrial IoT (IIoT)</div>
+    <div class="kpi-value">$289B</div>
+    <div class="kpi-delta up">2024 · +12.7% CAGR to 2033</div>
+  </div>
+  <div class="kpi" style="--kpi-color:var(--amber);">
+    <div class="kpi-label">Embedded Software</div>
+    <div class="kpi-value">$17.9B</div>
+    <div class="kpi-delta up">2024 · +9.5% CAGR to 2030</div>
+  </div>
+  <div class="kpi" style="--kpi-color:var(--purple);">
+    <div class="kpi-label">VPX SBC (Defense)</div>
+    <div class="kpi-value">$210M</div>
+    <div class="kpi-delta up">2024 · ~$500M by 2030</div>
+  </div>
+  <div class="kpi" style="--kpi-color:var(--text3);">
+    <div class="kpi-label">Connected IoT Devices</div>
+    <div class="kpi-value">21.1B</div>
+    <div class="kpi-delta up">2025 est · 39B by 2030</div>
+  </div>
+</div>
+
+<div class="section-head">Kontron's position within the market stack</div>
+<div class="card" style="margin-bottom:16px;">
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;">
+    <div style="padding-right:24px;border-right:1px solid var(--border);">
+      <div style="font-family:var(--mono);font-size:9px;font-weight:500;text-transform:uppercase;letter-spacing:0.1em;color:var(--text3);margin-bottom:10px;">Where Kontron plays</div>
+      <div style="font-size:12px;color:var(--text2);line-height:1.7;">Kontron is not a chip company, not a cloud company, and not a systems integrator in the IT sense. They occupy the narrow but critical band between silicon and application — the hardware abstraction layer that makes industrial, defense, and transport systems actually work in the field.</div>
+      <div style="font-size:12px;color:var(--text2);line-height:1.7;margin-top:10px;">At ~€1.6B revenue they are a mid-tier specialist in a market dominated at the top by companies with orders-of-magnitude more resources (Intel, NXP, Siemens, Qualcomm) and threatened at the bottom by Taiwanese OEM hardware vendors (Advantech, ADLINK) with lower cost structures.</div>
+    </div>
+    <div style="padding:0 24px;border-right:1px solid var(--border);">
+      <div style="font-family:var(--mono);font-size:9px;font-weight:500;text-transform:uppercase;letter-spacing:0.1em;color:var(--text3);margin-bottom:10px;">The differentiation thesis</div>
+      <div style="font-size:12px;color:var(--text2);line-height:1.7;">Kontron's competitive position rests on three things commodity hardware vendors cannot easily replicate: <strong style="color:var(--text);">domain certification</strong> (EN 50155 for rail, MIL-STD-810 for defense, medical-grade compliance), <strong style="color:var(--text);">lifecycle commitments</strong> (15-year LTS programs that OEM customers build entire product roadmaps around), and <strong style="color:var(--text);">vertical integration</strong> (hardware + middleware + software + services from one vendor).</div>
+      <div style="font-size:12px;color:var(--text2);line-height:1.7;margin-top:10px;">These are slow-moving competitive advantages. They take years to build and years for a competitor to displace — which is exactly why Kontron can charge premium margins on Software + Solutions.</div>
+    </div>
+    <div style="padding-left:24px;">
+      <div style="font-family:var(--mono);font-size:9px;font-weight:500;text-transform:uppercase;letter-spacing:0.1em;color:var(--text3);margin-bottom:10px;">Market share estimate</div>
+      <div style="font-size:12px;color:var(--text2);line-height:1.7;">In the narrow embedded computing for industrial/defense/rail segment (call it a $15–20B slice of the broader $112B market), Kontron sits somewhere between 1–2% global share — large enough to be a meaningful independent player, small enough that share gains matter a lot to the growth story.</div>
+      <div style="font-size:12px;color:var(--text2);line-height:1.7;margin-top:10px;">The VPX defense market (~$210M in 2024) is where they have the most concentrated exposure — likely 5–10% global share with realistic path to more given SOSA alignment and the defense spending surge.</div>
+    </div>
+  </div>
+</div>
+
+<div class="section-head">Key growth drivers — tailwinds Kontron is riding</div>
+<div class="comp-deep-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+
+  <div class="comp-card" style="--cc:var(--amber);">
+    <div class="comp-card-name" style="font-size:14px;margin-bottom:4px;">Defense spending surge</div>
+    <div class="comp-card-hq" style="margin-bottom:10px;">NATO 2%+ mandate · US DoD · EU rearmament</div>
+    <div class="comp-stat-row"><span class="comp-stat-key">NATO defense target</span><span class="comp-stat-val">2%+ GDP (most members)</span></div>
+    <div class="comp-stat-row"><span class="comp-stat-key">Kontron defense backlog</span><span class="comp-stat-val">&euro;873M (BB 1.47&times;)</span></div>
+    <div class="comp-stat-row"><span class="comp-stat-key">VPX SBC market CAGR</span><span class="comp-stat-val">~15% to 2030</span></div>
+    <div class="comp-stat-row"><span class="comp-stat-key">Kontron exposure</span><span class="comp-stat-val">VPX, SOSA, comms, C5ISR</span></div>
+    <div class="comp-desc-text">The single biggest near-term driver. European and US defense budgets are expanding at rates not seen since the Cold War. Embedded computing is the connective tissue of modern defense systems — every platform modernization, every comms upgrade, every autonomous system integration needs ruggedized compute. Kontron's SOSA/VITA alignment and GSM-R/FRMCS communications heritage position it well. The &euro;873M defense backlog at a 1.47&times; book-to-bill is the clearest evidence this tailwind is already converting to orders.</div>
+  </div>
+
+  <div class="comp-card" style="--cc:var(--teal);">
+    <div class="comp-card-name" style="font-size:14px;margin-bottom:4px;">Rail digitization mandates</div>
+    <div class="comp-card-hq" style="margin-bottom:10px;">FRMCS · EU rail policy · Czech Railways &euro;26M</div>
+    <div class="comp-stat-row"><span class="comp-stat-key">GSM-R replacement</span><span class="comp-stat-val">FRMCS across Europe</span></div>
+    <div class="comp-stat-row"><span class="comp-stat-key">Kontron GSM-R wins</span><span class="comp-stat-val">&euro;130M design wins</span></div>
+    <div class="comp-stat-row"><span class="comp-stat-key">Czech Railways order</span><span class="comp-stat-val">&euro;26M (Jun 2025)</span></div>
+    <div class="comp-stat-row"><span class="comp-stat-key">Market position</span><span class="comp-stat-val">GSM-R market leader</span></div>
+    <div class="comp-desc-text">The EU mandates replacement of legacy GSM-R railway communications networks with FRMCS (Future Railway Mobile Communication System) across all member states. Kontron is the dominant GSM-R vendor and is the natural successor in FRMCS — they're not competing for this market, they're inheriting it. The Czech Railways &euro;26M contract in June 2025 is one of many expected as the rollout accelerates. This is a low-competition, regulatory-driven revenue stream with decade-long visibility.</div>
+  </div>
+
+  <div class="comp-card" style="--cc:var(--blue);">
+    <div class="comp-card-name" style="font-size:14px;margin-bottom:4px;">EU Cyber Resilience Act</div>
+    <div class="comp-card-hq" style="margin-bottom:10px;">CRA compliance · KontronOS · Edge security mandate</div>
+    <div class="comp-stat-row"><span class="comp-stat-key">CRA effective</span><span class="comp-stat-val">2027 (enforcement deadline)</span></div>
+    <div class="comp-stat-row"><span class="comp-stat-key">Affected devices</span><span class="comp-stat-val">All connected products in EU</span></div>
+    <div class="comp-stat-row"><span class="comp-stat-key">Kontron play</span><span class="comp-stat-val">KontronOS (CRA-aligned)</span></div>
+    <div class="comp-stat-row"><span class="comp-stat-key">SW package target</span><span class="comp-stat-val">30M deployments by 2028</span></div>
+    <div class="comp-desc-text">The EU CRA mandates security-by-design for all connected products sold in Europe — secure boot, vulnerability management, OTA updates, lifecycle documentation. This creates a mandatory compliance layer that every industrial OEM must buy or build. KontronOS is being positioned as the turnkey CRA compliance stack. Vendors who sell into Europe but lack in-house CRA capability become Kontron customers. It's regulatory moat building — the kind of durable competitive advantage that compounds over time.</div>
+  </div>
+
+  <div class="comp-card" style="--cc:var(--purple);">
+    <div class="comp-card-name" style="font-size:14px;margin-bottom:4px;">AI at the edge</div>
+    <div class="comp-card-hq" style="margin-bottom:10px;">Edge AI hardware · Qualcomm partnership · NVIDIA VPX</div>
+    <div class="comp-stat-row"><span class="comp-stat-key">CIOs deploying edge AI</span><span class="comp-stat-val">97% deployed/planning (2025)</span></div>
+    <div class="comp-stat-row"><span class="comp-stat-key">Edge AI hardware mkt</span><span class="comp-stat-val">~$23.5B by 2025</span></div>
+    <div class="comp-stat-row"><span class="comp-stat-key">Kontron plays</span><span class="comp-stat-val">KontronAI Shield, VPX+GPU, Qualcomm</span></div>
+    <div class="comp-stat-row"><span class="comp-stat-key">Key platform</span><span class="comp-stat-val">EIZO GPU + VPX (defense AI)</span></div>
+    <div class="comp-desc-text">AI inference is moving from cloud to edge — into the factory floor, the vehicle, the military platform, the hospital device. This requires ruggedized, low-power, certified hardware that can run neural workloads in harsh environments. That description is Kontron's core competency. The Qualcomm partnership (industrial edge AI) and the EIZO GPU/VPX platform (defense AI) are the early expressions of this play. The ADLINK/Advantech competition is fierce here but Kontron's domain certifications create a defensible premium lane.</div>
+  </div>
+
+  <div class="comp-card" style="--cc:var(--green);">
+    <div class="comp-card-name" style="font-size:14px;margin-bottom:4px;">US fiber broadband buildout</div>
+    <div class="comp-card-hq" style="margin-bottom:10px;">BEAD program · FTTP · XGS-PON · Rural ISPs</div>
+    <div class="comp-stat-row"><span class="comp-stat-key">BEAD program funding</span><span class="comp-stat-val">$42.5B (US federal)</span></div>
+    <div class="comp-stat-row"><span class="comp-stat-key">US FTTP deployment pace</span><span class="comp-stat-val">Accelerating 2025&ndash;2028</span></div>
+    <div class="comp-stat-row"><span class="comp-stat-key">Kontron US entry</span><span class="comp-stat-val">Planet Networks (Feb 2025)</span></div>
+    <div class="comp-stat-row"><span class="comp-stat-key">Open platform edge</span><span class="comp-stat-val">Multi-vendor ONT interop</span></div>
+    <div class="comp-desc-text">The US broadband infrastructure buildout is a multi-year, federally-funded supercycle. The $42.5B BEAD program is deploying capital through state programs to small and mid-size ISPs — exactly the Planet Networks profile. Kontron's open OLT/ONT platform (which lets ISPs avoid rip-and-replace by supporting multi-vendor ONT interoperability) is structurally well-suited for the cost-constrained ISP segment. This is an early-stage US play but the market timing is excellent — BEAD deployments are accelerating through 2028.</div>
+  </div>
+
+  <div class="comp-card" style="--cc:var(--red);">
+    <div class="comp-card-name" style="font-size:14px;margin-bottom:4px;">Western supply chain reshoring</div>
+    <div class="comp-card-hq" style="margin-bottom:10px;">ITAR · US DoD · De-risking from Asia</div>
+    <div class="comp-stat-row"><span class="comp-stat-key">US CHIPS Act</span><span class="comp-stat-val">$52B+ in US semiconductor support</span></div>
+    <div class="comp-stat-row"><span class="comp-stat-key">DoD sourcing pressure</span><span class="comp-stat-val">ITAR-compliant supply chain</span></div>
+    <div class="comp-stat-row"><span class="comp-stat-key">Kontron play</span><span class="comp-stat-val">"Western hemisphere" roadmap claim</span></div>
+    <div class="comp-stat-row"><span class="comp-stat-key">ITAR EMS</span><span class="comp-stat-val">Via congatec partnership</span></div>
+    <div class="comp-desc-text">US defense and critical infrastructure procurement is actively moving away from Asian supply chains. Taiwanese vendors (Advantech, ADLINK) face increasing scrutiny in defense-adjacent programs. "Designed and manufactured in the Western hemisphere" is Kontron's positioning response — backed by European HW engineering, German manufacturing, and congatec's ITAR-capable EMS in the US. Not a slam-dunk differentiator (Curtiss-Wright is already US-native) but meaningful pressure on Asian competitors in sensitive programs.</div>
+  </div>
+
+</div>
+
+<div class="section-head">Headwinds and structural risks</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
+  <div class="card">
+    <div class="card-title">Industry headwinds</div>
+    <div class="comp-stat-row"><span class="comp-stat-key" style="color:var(--red);font-weight:500;">Hyperscaler edge push</span><span class="comp-stat-val"></span></div>
+    <div style="font-size:11px;color:var(--text2);padding:3px 0 10px;border-bottom:1px solid rgba(0,0,0,0.04);line-height:1.5;">AWS Outposts, Azure Stack Edge, Google Distributed Cloud — hyperscalers are building down-market into the industrial edge. They won't win the certified, ruggedized defense/rail markets but they are compressing margins in industrial IoT software where Kontron is trying to build its software revenue.</div>
+    <div class="comp-stat-row" style="margin-top:6px;"><span class="comp-stat-key" style="color:var(--red);font-weight:500;">Chip vendor vertical integration</span><span class="comp-stat-val"></span></div>
+    <div style="font-size:11px;color:var(--text2);padding:3px 0 10px;border-bottom:1px solid rgba(0,0,0,0.04);line-height:1.5;">Intel, NXP, Qualcomm, and Renesas are all building up their own reference designs, software stacks, and ecosystem tools — potentially commoditizing the middle layer where Kontron adds value. The Qualcomm partnership is partly a hedge against this.</div>
+    <div class="comp-stat-row" style="margin-top:6px;"><span class="comp-stat-key" style="color:var(--red);font-weight:500;">GreenTec margin drag</span><span class="comp-stat-val"></span></div>
+    <div style="font-size:11px;color:var(--text2);padding:3px 0 10px;border-bottom:1px solid rgba(0,0,0,0.04);line-height:1.5;">The Katek acquisition added solar/EV charging (GreenTec) at a time when those markets are under significant pricing pressure from Chinese manufacturers. GreenTec is currently restructuring — it dilutes overall margin profile until resolved.</div>
+    <div class="comp-stat-row" style="margin-top:6px;"><span class="comp-stat-key" style="color:var(--red);font-weight:500;">US tariff / trade policy uncertainty</span><span class="comp-stat-val"></span></div>
+    <div style="font-size:11px;color:var(--text2);padding:3px 0 0;line-height:1.5;">Kontron AG explicitly cited protectionism and geopolitical tensions as risks in their 2025 results. An Austrian company with German manufacturing selling into the US defense market faces ITAR complexity and potential tariff exposure that US-native competitors like Curtiss-Wright don't.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Kontron-specific risks</div>
+    <div class="comp-stat-row"><span class="comp-stat-key" style="color:var(--red);font-weight:500;">Integration complexity post-Katek</span><span class="comp-stat-val"></span></div>
+    <div style="font-size:11px;color:var(--text2);padding:3px 0 10px;border-bottom:1px solid rgba(0,0,0,0.04);line-height:1.5;">The Katek acquisition nearly doubled revenue overnight but also added ~3,500 employees, multiple manufacturing sites, and a new business vertical. Integrations of this scale routinely produce multi-year margin headwinds. Kontron is still working through this.</div>
+    <div class="comp-stat-row" style="margin-top:6px;"><span class="comp-stat-key" style="color:var(--red);font-weight:500;">Software revenue is still early-stage</span><span class="comp-stat-val"></span></div>
+    <div style="font-size:11px;color:var(--text2);padding:3px 0 10px;border-bottom:1px solid rgba(0,0,0,0.04);line-height:1.5;">The "30 million software packages by 2028" target sounds large, but KontronOS is still in early deployment. The recurring software revenue that justifies the premium valuation remains more promise than proof at this stage.</div>
+    <div class="comp-stat-row" style="margin-top:6px;"><span class="comp-stat-key" style="color:var(--red);font-weight:500;">Oct 2025 share price event</span><span class="comp-stat-val"></span></div>
+    <div style="font-size:11px;color:var(--text2);padding:3px 0 10px;border-bottom:1px solid rgba(0,0,0,0.04);line-height:1.5;">Kontron published a rare mid-quarter guidance confirmation in October 2025 specifically to counter what they called a "fundamentally unfounded" share price decline. The cause was not disclosed publicly but the need to intervene suggests credibility pressure with investors around the portfolio transformation story.</div>
+    <div class="comp-stat-row" style="margin-top:6px;"><span class="comp-stat-key" style="color:var(--red);font-weight:500;">Organic growth is near flat</span><span class="comp-stat-val"></span></div>
+    <div style="font-size:11px;color:var(--text2);padding:3px 0 0;line-height:1.5;">Adjusted organic growth for the first 9 months of 2025 was +0.1%. The headline revenue and EBITDA growth story is real, but it is primarily driven by portfolio reshaping (exiting low-margin businesses and realizing one-off gains), not underlying volume growth. Sustaining the margin expansion while rebuilding organic revenue momentum is the central challenge.</div>
+  </div>
+</div>
+
+</div><!-- /tab-market -->
+
+<!-- SOURCES TAB -->
+<div id="tab-sources" class="tab-pane">
+
+<div class="section-head">Primary sources</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
+
+  <div class="card">
+    <div class="card-title">Kontron AG — investor relations</div>
+
+    <div class="comp-stat-row">
+      <span class="comp-stat-key"><a href="https://www.kontron.com/en/news/kontron-ag-strong-growth-and-record-result/n187075" target="_blank" style="color:var(--blue2);text-decoration:none;">FY2024 Full-Year Results</a></span>
+      <span class="comp-stat-val">Mar 27, 2025</span>
+    </div>
+    <div style="font-size:10px;color:var(--text3);padding:2px 0 8px;border-bottom:1px solid rgba(255,255,255,0.04);">Revenue +37% to €1,685M; EBITDA +52% to €191.8M; net income record €90.7M. Source for all FY24 financials.</div>
+
+    <div class="comp-stat-row">
+      <span class="comp-stat-key"><a href="https://www.kontron.com/en/news/kontron-raises-profit-guidance-for-2025/n187837" target="_blank" style="color:var(--blue2);text-decoration:none;">H1 2025 Results &amp; Guidance Raise</a></span>
+      <span class="comp-stat-val">Aug 6, 2025</span>
+    </div>
+    <div style="font-size:10px;color:var(--text3);padding:2px 0 8px;border-bottom:1px solid rgba(255,255,255,0.04);">EBITDA +78.2% to €146M H1; backlog €2,278M; EBITDA guidance raised to ≥€270M for FY25.</div>
+
+    <div class="comp-stat-row">
+      <span class="comp-stat-key"><a href="https://www.kontron.com/en/news/kontron-publishes-preliminary-figures-for-the-first-nine-months-of-2025---profit-guidance-for-2025-confirmed/n188094" target="_blank" style="color:var(--blue2);text-decoration:none;">9M 2025 Preliminary Figures</a></span>
+      <span class="comp-stat-val">Oct 29, 2025</span>
+    </div>
+    <div style="font-size:10px;color:var(--text3);padding:2px 0 8px;border-bottom:1px solid rgba(255,255,255,0.04);">Guidance confirmed following share price volatility. Adj. organic growth 9M25: +0.1%; adj. EBITDA margin 19.0%.</div>
+
+    <div class="comp-stat-row">
+      <span class="comp-stat-key"><a href="https://cms.kontron.com/kontron/ir/reports/q3_2025_final.pdf" target="_blank" style="color:var(--blue2);text-decoration:none;">Q3 2025 Investor Presentation (PDF)</a></span>
+      <span class="comp-stat-val">Nov 5, 2025</span>
+    </div>
+    <div style="font-size:10px;color:var(--text3);padding:2px 0 8px;border-bottom:1px solid rgba(255,255,255,0.04);">Full Q3 results deck. Segment breakdown, backlog detail, adjusted margin bridges, FY25 guidance reconciliation.</div>
+
+    <div class="comp-stat-row">
+      <span class="comp-stat-key"><a href="https://cms.kontron.com/kontron/ir/reports/2024_kontron_fy_presentation_final_27-mar-25.pdf" target="_blank" style="color:var(--blue2);text-decoration:none;">FY2024 Investor Presentation (PDF)</a></span>
+      <span class="comp-stat-val">Mar 27, 2025</span>
+    </div>
+    <div style="font-size:10px;color:var(--text3);padding:2px 0 8px;border-bottom:1px solid rgba(255,255,255,0.04);">Source for Software+Solutions 46% EBITDA share, segment strategy, product roadmap, and 2026 guidance framework.</div>
+
+    <div class="comp-stat-row">
+      <span class="comp-stat-key"><a href="https://www.kontron.com/en/group/investors/financial-reports" target="_blank" style="color:var(--blue2);text-decoration:none;">Kontron IR — Financial Reports Hub</a></span>
+      <span class="comp-stat-val">Ongoing</span>
+    </div>
+    <div style="font-size:10px;color:var(--text3);padding:2px 0 0;line-height:1.4;">Annual reports, investor presentations (2013–2025), IR news archive. All investor presentations referenced in this dashboard are available here.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Kontron AG — press releases</div>
+
+    <div class="comp-stat-row">
+      <span class="comp-stat-key"><a href="https://www.kontron.com/en/media/news/kontron-launches-new-distribution-strategy-and-gains-broadest-embedded-module-roadmap-in-the-western-hemisphere" target="_blank" style="color:var(--blue2);text-decoration:none;">US Distribution Strategy Reset</a></span>
+      <span class="comp-stat-val">Nov 3, 2025</span>
+    </div>
+    <div style="font-size:10px;color:var(--text3);padding:2px 0 8px;border-bottom:1px solid rgba(255,255,255,0.04);">New US channel model: Spirit Electronics, Mouser, Impact Components, WDL Systems. congatec partnership for COM modules via Arrow/Avnet. Source for US distribution section.</div>
+
+    <div class="comp-stat-row">
+      <span class="comp-stat-key"><a href="https://www.kontron.com/en/news/kontron-strengthens-defense-aerospace-supply-chain-by-appointing-spirit-electronics-as-official-distributor/n188077" target="_blank" style="color:var(--blue2);text-decoration:none;">Spirit Electronics Distributor Appointment</a></span>
+      <span class="comp-stat-val">Sept 1, 2025</span>
+    </div>
+    <div style="font-size:10px;color:var(--text3);padding:2px 0 8px;border-bottom:1px solid rgba(255,255,255,0.04);">Rugged COTS mission computers, VPX SBCs, and avionics into US prime defense contractor supply chain via Spirit.</div>
+
+    <div class="comp-stat-row">
+      <span class="comp-stat-key"><a href="https://www.kontron.com/en/media/news/kontron-and-eizo-rugged-solutions-inc-partner-to-expand-vpx-portfolio-with-complete-cpugpu-platforms-for-mission-critical-applications" target="_blank" style="color:var(--blue2);text-decoration:none;">EIZO Rugged Solutions Partnership</a></span>
+      <span class="comp-stat-val">Oct 9, 2025</span>
+    </div>
+    <div style="font-size:10px;color:var(--text3);padding:2px 0 8px;border-bottom:1px solid rgba(255,255,255,0.04);">VPX CPU+GPU platform validated jointly; AUSA 2025 live demo. Source for US defense product capability.</div>
+
+    <div class="comp-stat-row">
+      <span class="comp-stat-key"><a href="https://www.kontron.com/en/news/kontron-broadband-and-planet-networks-partner/n186875" target="_blank" style="color:var(--blue2);text-decoration:none;">Planet Networks FTTP Partnership</a></span>
+      <span class="comp-stat-val">Feb 24, 2025</span>
+    </div>
+    <div style="font-size:10px;color:var(--text3);padding:2px 0 8px;border-bottom:1px solid rgba(255,255,255,0.04);">10G XGS-PON FTTP deployment NJ/NY/PA/VA; 100K+ homes target; 6-week prototype delivery. Source for US broadband section.</div>
+
+    <div class="comp-stat-row">
+      <span class="comp-stat-key"><a href="https://www.kontron.com/en/news/kontron-launches-vx307c-3u-vpx-module/n188279" target="_blank" style="color:var(--blue2);text-decoration:none;">VX307C 3U VPX Module Launch</a></span>
+      <span class="comp-stat-val">Oct 23, 2025</span>
+    </div>
+    <div style="font-size:10px;color:var(--text3);padding:2px 0 8px;border-bottom:1px solid rgba(255,255,255,0.04);">Intel Xeon D-1700/1800, PCIe Gen4, 100GbE; SOSA-aligned. Source for defense hardware product catalog.</div>
+
+    <div class="comp-stat-row">
+      <span class="comp-stat-key"><a href="https://www.congatec.com/us/congatec/press-releases/article/congatec-and-kontron-partner-on-embedded-computing-solutions/" target="_blank" style="color:var(--blue2);text-decoration:none;">congatec aReady.YOURS Partnership</a></span>
+      <span class="comp-stat-val">Mar 10, 2026</span>
+    </div>
+    <div style="font-size:10px;color:var(--text3);padding:2px 0 0;line-height:1.4;">Joint OEM embedded platform development program; geographic focus North America + EMEA. Source for congatec coopetition analysis.</div>
+  </div>
+
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
+
+  <div class="card">
+    <div class="card-title">Competitor sources</div>
+
+    <div class="comp-stat-row">
+      <span class="comp-stat-key"><a href="https://curtisswright.com/news/press-releases/news-release-details/2025/curtisswright-reports-fourth-quarter-and-fullyear-2024-financial-results-issues-fullyear-2025-guidance-reflecting-higher-sales-operating-margin-expansion-and-doubledigit-eps-growth" target="_blank" style="color:var(--blue2);text-decoration:none;">Curtiss-Wright FY2024 Results</a></span>
+      <span class="comp-stat-val">Feb 12, 2025</span>
+    </div>
+    <div style="font-size:10px;color:var(--text3);padding:2px 0 8px;border-bottom:1px solid rgba(255,255,255,0.04);">Source for CW revenue ($3.1B), US share (73%), defense electronics segment (~$900M), and FY25 guidance. SEC 10-K/8-K filings also referenced.</div>
+
+    <div class="comp-stat-row">
+      <span class="comp-stat-key"><a href="https://www.digitimes.com/news/a20250820PD200/advantech-north-america-investment-growth-industrial.html" target="_blank" style="color:var(--blue2);text-decoration:none;">Advantech North America Investment</a></span>
+      <span class="comp-stat-val">Aug 20, 2025</span>
+    </div>
+    <div style="font-size:10px;color:var(--text3);padding:2px 0 8px;border-bottom:1px solid rgba(255,255,255,0.04);">$96.5M US HQ campus; Americas +23% YoY Q1 2025; Americas = 31% of FY24 revenue. Digitimes / Advantech IR.</div>
+
+    <div class="comp-stat-row">
+      <span class="comp-stat-key"><a href="https://www.windriver.com/news/press/news-20250417" target="_blank" style="color:var(--blue2);text-decoration:none;">Wind River VDC Research Rankings 2025</a></span>
+      <span class="comp-stat-val">Apr 17, 2025</span>
+    </div>
+    <div style="font-size:10px;color:var(--text3);padding:2px 0 8px;border-bottom:1px solid rgba(255,255,255,0.04);">Wind River #1 in IoT/embedded OS at 28.9% global share (VDC Research). Source for OS competitive positioning analysis.</div>
+
+    <div class="comp-stat-row">
+      <span class="comp-stat-key"><a href="https://pitchbook.com/profiles/company/63678-34" target="_blank" style="color:var(--blue2);text-decoration:none;">ADLINK Technology — PitchBook Profile</a></span>
+      <span class="comp-stat-val">2025</span>
+    </div>
+    <div style="font-size:10px;color:var(--text3);padding:2px 0 8px;border-bottom:1px solid rgba(255,255,255,0.04);">ADLINK TTM revenue ~$373M; APAC ~45% of revenue. Source for ADLINK competitive sizing.</div>
+
+    <div class="comp-stat-row">
+      <span class="comp-stat-key"><a href="https://www.nextmsc.com/blogs/find-out-how-curtiss-wright-kontron-ags-are-determining-the-future-of-embedded-computing-solutions" target="_blank" style="color:var(--blue2);text-decoration:none;">CW vs Kontron VPX Market Analysis</a></span>
+      <span class="comp-stat-val">Sept 11, 2025</span>
+    </div>
+    <div style="font-size:10px;color:var(--text3);padding:2px 0 0;line-height:1.4;">VPX SBC market size ($209.8M in 2024, $499.9M by 2030). Curtiss-Wright and Kontron competitive positioning in defense embedded.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Reference &amp; background</div>
+
+    <div class="comp-stat-row">
+      <span class="comp-stat-key"><a href="https://en.wikipedia.org/wiki/Kontron" target="_blank" style="color:var(--blue2);text-decoration:none;">Kontron — Wikipedia</a></span>
+      <span class="comp-stat-val">Updated Feb 2026</span>
+    </div>
+    <div style="font-size:10px;color:var(--text3);padding:2px 0 8px;border-bottom:1px solid rgba(255,255,255,0.04);">Corporate history 1959–present; acquisition timeline; subsidiary structure; product portfolio overview. Used for historical context and M&A chronology.</div>
+
+    <div class="comp-stat-row">
+      <span class="comp-stat-key"><a href="https://www.kontron.com/en/group/our-companies/kontron-america" target="_blank" style="color:var(--blue2);text-decoration:none;">Kontron America — Official Page</a></span>
+      <span class="comp-stat-val">Kontron.com</span>
+    </div>
+    <div style="font-size:10px;color:var(--text3);padding:2px 0 8px;border-bottom:1px solid rgba(255,255,255,0.04);">Official Kontron Americas subsidiary page. Primary source for US product lines, partnership announcements, and North American strategy statements.</div>
+
+    <div class="comp-stat-row">
+      <span class="comp-stat-key"><a href="https://www.kontron.com/en/industries/defense" target="_blank" style="color:var(--blue2);text-decoration:none;">Kontron Defense — Product Portfolio</a></span>
+      <span class="comp-stat-val">Kontron.com</span>
+    </div>
+    <div style="font-size:10px;color:var(--text3);padding:2px 0 8px;border-bottom:1px solid rgba(255,255,255,0.04);">Full defense product catalog: VPX, VME, COBALT™, DARC™, ApexVX, StarVX™. Source for US defense hardware product catalog section.</div>
+
+    <div class="comp-stat-row">
+      <span class="comp-stat-key"><a href="https://pitchbook.com/profiles/company/62970-31" target="_blank" style="color:var(--blue2);text-decoration:none;">Kontron AG — PitchBook Profile</a></span>
+      <span class="comp-stat-val">2025–2026</span>
+    </div>
+    <div style="font-size:10px;color:var(--text3);padding:2px 0 8px;border-bottom:1px solid rgba(255,255,255,0.04);">Market cap ($1.8B), TTM revenue ($1.83B), EPS ($1.64), competitor list. Used for market cap and valuation data points.</div>
+
+    <div class="comp-stat-row">
+      <span class="comp-stat-key"><a href="https://research-hub.de/companies/kontron-ag" target="_blank" style="color:var(--blue2);text-decoration:none;">Kontron AG — Research Hub Analysis</a></span>
+      <span class="comp-stat-val">Nov 6, 2025</span>
+    </div>
+    <div style="font-size:10px;color:var(--text3);padding:2px 0 8px;border-bottom:1px solid rgba(255,255,255,0.04);">NAD modules, FRMCS, KontronOS/CRA positioning detail. Defense and Transportation segment momentum analysis post-Q3 2025.</div>
+
+    <div class="comp-stat-row">
+      <span class="comp-stat-key"><a href="https://cms.kontron.com/kontron/ir/share/20250328_mwb_fy.pdf" target="_blank" style="color:var(--blue2);text-decoration:none;">mwb Research FY2024 Note (PDF)</a></span>
+      <span class="comp-stat-val">Mar 28, 2025</span>
+    </div>
+    <div style="font-size:10px;color:var(--text3);padding:2px 0 0;line-height:1.4;">Sell-side note: book-to-bill 1.23×, backlog €2.1B, FY25 guidance confirmation. Buy/PT maintained. Source for order backlog and backlog composition.</div>
+  </div>
+
+</div>
+
+<div class="card" style="margin-bottom:16px;">
+  <div class="card-title">Data compiled — April 2026 · Coverage notes</div>
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;">
+    <div>
+      <div style="font-family:var(--mono);font-size:9px;font-weight:500;text-transform:uppercase;letter-spacing:0.1em;color:var(--text3);margin-bottom:8px;">Financial data</div>
+      <div style="font-size:11px;color:var(--text2);line-height:1.6;">All Kontron AG financial figures sourced from official IR releases and investor presentations. Revenue figures presented in EUR unless otherwise noted. USD equivalents (~1.10 EUR/USD) used for US competitor comparisons only. FY2025 figures are final as reported March 2026.</div>
+    </div>
+    <div>
+      <div style="font-family:var(--mono);font-size:9px;font-weight:500;text-transform:uppercase;letter-spacing:0.1em;color:var(--text3);margin-bottom:8px;">Kontron Americas revenue</div>
+      <div style="font-size:11px;color:var(--text2);line-height:1.6;">Kontron AG does not break out Kontron Americas revenue separately in public filings. The $10–100M estimate is based on Dun &amp; Bradstreet firmographic data and the subsidiary's ~75-employee scale. All Americas-specific figures are operational/partnership data from press releases, not financial reporting.</div>
+    </div>
+    <div>
+      <div style="font-family:var(--mono);font-size:9px;font-weight:500;text-transform:uppercase;letter-spacing:0.1em;color:var(--text3);margin-bottom:8px;">Competitor data</div>
+      <div style="font-size:11px;color:var(--text2);line-height:1.6;">Curtiss-Wright figures from SEC 10-K/8-K filings. Advantech figures from TWO annual reports and Digitimes. Wind River market share from VDC Research via Wind River press release. ADLINK revenue from PitchBook and Taipei Times. All competitor assessments reflect publicly available data as of April 2026.</div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /tab-sources -->
+
+</div><!-- /main -->
+
+<footer class="footer">
+  <span>KONTRON AG · ISIN AT0000A0E9W5 · KTN · SDAX / TecDAX</span>
+  <span>Sources: Kontron IR, FY2025 results, Q3 2025 report · April 2026</span>
+</footer>
+
+<script>
+const monoFont = "'DM Mono', monospace";
+const gridColor = 'rgba(0,0,0,0.06)';
+const tickColor = 'rgba(0,0,0,0.45)';
+
+Chart.defaults.color = 'rgba(0,0,0,0.45)';
+Chart.defaults.borderColor = gridColor;
+Chart.defaults.font.family = monoFont;
+Chart.defaults.font.size = 10;
+
+new Chart(document.getElementById('revChart'), {
+  type: 'bar',
+  data: {
+    labels: ['FY2022', 'FY2023', 'FY2024', 'FY2025'],
+    datasets: [
+      {
+        label: 'Revenue (€M)',
+        data: [1064, 1226, 1685, 1607],
+        backgroundColor: 'rgba(58,123,213,0.5)',
+        borderColor: 'rgba(90,156,240,0.8)',
+        borderWidth: 1,
+        borderRadius: 4,
+        yAxisID: 'y',
+      },
+      {
+        label: 'EBITDA (€M)',
+        data: [85, 126, 192, 237],
+        type: 'line',
+        backgroundColor: 'rgba(212,82,26,0.1)',
+        borderColor: '#e8732a',
+        borderWidth: 2,
+        pointBackgroundColor: '#e8732a',
+        pointRadius: 4,
+        tension: 0.3,
+        fill: true,
+        yAxisID: 'y2',
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    interaction: { mode: 'index', intersect: false },
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: '#ffffff',
+        borderColor: 'rgba(0,0,0,0.12)',
+        borderWidth: 1,
+        titleFont: { family: monoFont, size: 10 },
+        bodyFont: { family: monoFont, size: 10 },
+        callbacks: {
+          label: ctx => ` ${ctx.dataset.label}: €${ctx.parsed.y.toLocaleString()}M`
+        }
+      }
+    },
+    scales: {
+      x: { grid: { color: gridColor }, ticks: { color: tickColor } },
+      y: {
+        position: 'left',
+        grid: { color: gridColor },
+        ticks: { color: tickColor, callback: v => '€' + (v/1000).toFixed(1) + 'B' }
+      },
+      y2: {
+        position: 'right',
+        grid: { drawOnChartArea: false },
+        ticks: { color: '#e8732a', callback: v => '€' + v + 'M' }
+      }
+    }
+  }
+});
+function switchTab(id) {
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+</script>
+</body>
+</html>
